@@ -84,7 +84,15 @@ the v1.15.1 baseline and keep both output trees private.
 Copy `.env.example` to ignored `.env`, fill in values privately, and load it
 from a trusted local shell. Configure the SDK root and a signing profile
 created for your own authorized Samsung TV. The repo-local SDK fallback is
-`.tools/tizen-studio`. Obtain the SDK and certificate components from Samsung
+`.tools/tizen-studio`. For a public checkout nested inside an existing private
+workspace, reuse its SDK, installed profile, SDB client, and archive root.
+Use absolute paths for `TSUKUYOMI_TIZEN_SDK`, `TSUKUYOMI_SDB`,
+`TSUKUYOMI_ART_ROOT`, and `KAGAMI_ARTIFACT_ROOT`. Before recording
+the target, verify `git check-ignore --quiet -- .env` and confirm
+`git ls-files -- .env` returns no entries. Create the file under
+`umask 077` and keep the profile secrets in the SDK's private store.
+
+Obtain the SDK and certificate components from Samsung
 or Tizen and install OpenSSL for signature checks. `--sdb` or
 `TSUKUYOMI_SDB` can select a separate SDB executable. Use `--build-dir` or
 `TSUKUYOMI_BUILD_DIR` to place signed builds in a private output directory.
@@ -104,4 +112,4 @@ so compare the extracted application payload for reproducibility.
 For a separately authorized install, set `TSUKUYOMI_TV_TARGET` privately, verify the
 widget and preserve the previous signed copy. Run `python -B deploy.py --install-widget "$widget"`
 with the approved widget path. Use the [rollback procedure](TROUBLESHOOTING.md#signing-and-recovery)
-for the verified v1.15.0 or v1.14.0 package. Use a private terminal for direct SDK diagnostics.
+for the verified v1.15.1, v1.15.0 or v1.14.0 package. Use a private terminal for direct SDK diagnostics.

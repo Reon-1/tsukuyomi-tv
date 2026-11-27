@@ -1,4 +1,142 @@
-# Hardware validation · v0.3.1
+# KAGAMI hardware validation
+
+## Crimson Moon Illusion · v0.4
+
+The experimental widget was signed locally using the portable SDK and its
+installed profile. The archive is 17,679,316 bytes. Both signatures, exact
+archive membership and all 164 payload files passed verification against the
+reviewed unsigned stage from `a46b8d5`. The payload is 17,858,684 bytes.
+The v1.15.1 restore widget (17,644,419 bytes) and the immediate v1.15.0
+rollback (14,769,806 bytes) both passed pinned SHA-256 and signature checks.
+Keep the experiment, its receipt and the restore archives private.
+
+Use the preserved desktop review directory for `review`. Keep the following
+variables in ignored local configuration. `KAGAMI_ARTIFACT_ROOT` contains
+the two original release directories. `TSUKUYOMI_TIZEN_SDK` and
+`TSUKUYOMI_TIZEN_PROFILE` select the portable SDK and installed profile.
+Use a host Python with Pillow.
+
+```sh
+. ./.env
+python -B -m tools.kagami.hardware verify --release
+tools/kagami/target/release/kagami illusion --verify "$review/bundle"
+# Run --sign-to only when creating the signed artifact in a new private directory.
+python -B -m tools.kagami.hardware illusion --stage "$review/candidate" \
+  --bundle "$review/bundle" --sign-to "$private_sign_dir"
+# Reuse the exact signed artifact for subsequent verification and testing.
+candidate="$private_sign_dir/TSUKUYOMI-KAGAMI.wgt"
+python -B -m tools.kagami.hardware illusion --stage "$review/candidate" \
+  --bundle "$review/bundle" --widget "$candidate"
+```
+
+The preflight compares the normal entries against the digest-pinned release
+and reconstructs only the small overlay for comparison. It checks the saved
+stage, restores, bundle parameters, resource gates and both signatures before
+a signed artifact is used. The signed payload must match the reviewed stage
+byte for byte. Record the archive SHA-256 in the private run notes and check
+it again immediately before transfer.
+
+### Approved install and restore
+
+1. Keep the installed v1.15.1 app for the first detached recording. Record
+   the picture mode, enabled settings, scene, motion profile, camera rate
+   and verified viewport in the private run notes. Check the connected TV
+   in SDB using the private endpoint. An SDB listing measures connectivity.
+2. After explicit approval for install and restore, verify the signed
+   candidate and both stable archives, then install using the commands
+   below. Open the candidate from Smart Hub for startup measurements.
+3. Compare the two builds in Manual Crimson Moon. Check Home, Idle, first
+   wake press and retained focus, both moving profiles, Static, Reduced
+   Motion, theme round trips, and transitions to and from Eclipse Full
+   for the modeled preparation worst case. Keep the same pins, clock and
+   caption settings. Leave quiet Home untouched long enough to observe
+   the natural signature event separately from the continuous veil.
+4. Use the [camera procedure](#manual-baseline-and-ab). Capture at least ten
+   matched samples per latency metric and at least 45 minutes per build.
+   Include final input samples and checks for visible stalls, missing art,
+   seams, failed wakes and retained settings. Record 720p separately if the
+   TV provides that viewport. After any interrupted or failed candidate
+   test, restore v1.15.1 once the target is available. Verify visible Home
+   and preferences after restore. An SDK acknowledgement covers transfer
+   and launch, so record panel observations separately.
+
+```sh
+sdk="$TSUKUYOMI_TIZEN_SDK"
+"$sdk/tools/ide/bin/tizen" install -s "$TSUKUYOMI_TV_TARGET" \
+  --name "$(basename "$candidate")" -- "$(dirname "$candidate")"
+# Restore after testing unless the candidate has explicit retention approval.
+python -B deploy.py --restore-stable-widget \
+  "$KAGAMI_ARTIFACT_ROOT/release-tsukuyomi-1.15.1/TSUKUYOMI.wgt"
+```
+
+Use `stable` and `illusion` in the paired CSV with scene `crimson_moon`.
+The pass thresholds are at most 16.7 ms median and 33.3 ms p95 paired added
+input or transition latency, with no repeated visible stalls or lifecycle
+failures. Cold startup, warm startup and Idle wake have separate rows.
+Model estimates, user observations, detached camera timings and any approved
+Inspector timing stay separate. The camera resolves visible change subject
+to its frame quantization. It cannot measure decoded texture residency.
+
+### Physical session status
+
+The operator confirmed recording the stable baseline and approved candidate
+installation and v1.15.1 restoration. After the source migration, the nested
+checkout had no local deployment environment. Both SDB device lists were
+empty. A route and TCP connection to the parent workspace's prior target
+worked, but the SDK-bundled client failed to register it. The parent
+workspace's standalone SDB client registered the authorized UA50MU6100.
+The ignored, owner-only `.env` now selects that client and the existing SDK,
+profile, artwork and artifact roots.
+
+After rechecking both archive digests and the connected model, the SDK
+acknowledged installation of the exact reviewed Illusion archive. The
+operator reported normal initial use, good wind and character motion in
+some themes, and largely static-looking presentation in others. The
+Crimson Moon glow was not noticeably different during ordinary viewing.
+The operator did not provide a per-theme or per-mode panel log. There
+were no quantitative camera, latency, RAM or sustained-operation
+measurements. This result does not support promoting the Illusion glow.
+The [desktop comparisons](ILLUSION.md#desktop-timing) and modeled costs
+remain separate evidence.
+
+The authorized restore used the pinned v1.15.1 archive. The SDK
+acknowledged installation and launch. Visible Home and retained preferences
+after restore have not been independently confirmed. Preserve the stable
+and immediate rollback archives. [24-theme audit and visual roadmap](VISUAL_FIDELITY.md)
+
+### Illusion texture coexistence
+
+The default continuous veil is 446,224 decoded RGBA bytes. The original
+384 × 384 halo is 589,824 bytes and serves both the signature event and
+fallback. The successful path requests the veil during preparation. It
+only references the original halo when the signature event is presented.
+Fallback uses the original without a continuous veil. Both are active
+during a successful signature event. Clearing their DOM references gives
+Chromium a chance to reclaim them. The file URLs and DOM do not reveal
+when M47 evicts a decoded image or GPU backing.
+
+The worst modeled preparation is Eclipse Full to Crimson Moon. Incoming
+wallpaper and veil overlap outgoing Eclipse, reaching 30,300,976 bytes
+against a 30,408,704-byte limit. Headroom is 107,728 bytes (105.2 KiB).
+The original halo is not required for preparation on the successful path.
+Replacing that halo with the already verified 304 × 304 Forge crop would
+save 220,160 modeled bytes when it is active, preserving its separate
+signature and fallback role if both slots keep their existing registration.
+That change would leave the limiting preparation overlap the same. A shared
+atlas still needs both sets of texels. It would also put the fallback in the
+same failure domain as the optional veil.
+
+If physical transitions show pressure, evaluate preparing only the wallpaper
+before commit and requesting the veil after outgoing roles are cleared.
+That would remove the incoming veil from the overlapping request model and
+return the global modeled peak to 30,078,300 bytes. It may introduce a
+visible delayed veil, and browser retention could still overlap allocations.
+Review a quiet reveal, event continuity and fallback on the device before
+adopting it. Keep Light as default. Defer a new candidate until a more legible visual
+change justifies the comparison. A broader resource change should follow
+measurements.
+
+## Historical Forge and Atlas validation · v0.3.1
 
 ## Evidence recorded
 
@@ -67,7 +205,7 @@ Store a private CSV with this header. Trial numbers identify matched stable/pilo
 trial,build,scene,motion,viewport,metric,fps,start_frame,end_frame
 ```
 
-Accepted values for `build` are `stable`, `forge`, and `atlas`. Use `crimson_moon` or `eclipse` for `scene`, `light`, `full`, `static`, or `reduced` for `motion`, and `1920x1080` or `1280x720` for `viewport`. Metrics are `cold_start`, `warm_start`, `input`, `idle_wake`, `transition_in`, `transition_out`, and `visible_hold`. A sample is `(end_frame - start_frame) × 1000 / fps` ms. The reducer reports counts, median and nearest-rank p95, grouped by scene, motion, viewport, metric and capture rate. It reports paired deltas only for matched trials. At ten observations, p95 is the maximum, so retain the individual samples for follow-up.
+Accepted values for `build` are `stable`, `illusion`, `forge`, and `atlas`. Use `crimson_moon` or `eclipse` for `scene`, `light`, `full`, `static`, or `reduced` for `motion`, and `1920x1080` or `1280x720` for `viewport`. Metrics are `cold_start`, `warm_start`, `input`, `idle_wake`, `transition_in`, `transition_out`, and `visible_hold`. A sample is `(end_frame - start_frame) × 1000 / fps` ms. The reducer reports counts, median and nearest-rank p95, grouped by scene, motion, viewport, metric and capture rate. It reports paired deltas only for matched trials. At ten observations, p95 is the maximum, so retain the individual samples for follow-up.
 
 ```sh
 python -B -m tools.kagami.hardware summarize /path/to/private-samples.csv

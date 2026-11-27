@@ -26,7 +26,9 @@ APP_ID = "h3R7p2N8vQ.RemoteCheck"
 PACKAGE_ID = "h3R7p2N8vQ"
 VERSION = "1.15.1"
 STABLE_VERSION = "1.14.0"
+RELEASE_SHA256 = "bf5698d2207daa232f59080c16d13fbd65c85f0c5529ef55d7a3a5a6e2b21fdd"
 ROLLBACK_VERSIONS = {
+    RELEASE_SHA256: VERSION,
     "75699391a3f686ea0ab057d59417e17cd56d29cbfbb6166c7c47ec9f43b94f9f": STABLE_VERSION,
     "0a568a97f38c7a75d16f85f566c2bbc8739481b88da26058d9c225f2db320434": "1.15.0",
 }
@@ -303,7 +305,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build-only", action="store_true", help="Build and check the signed widget")
     mode.add_argument("--install-widget", type=Path, help="Validate and install an already signed production widget")
-    mode.add_argument("--restore-stable-widget", type=Path, help="Install a verified v1.15.0 or v1.14.0 rollback widget")
+    mode.add_argument("--restore-stable-widget", type=Path, help="Restore a digest-pinned stable widget")
     mode.add_argument("--stage-only", type=Path, help="Create an unsigned widget tree in a new directory")
     experiment = parser.add_mutually_exclusive_group()
     experiment.add_argument("--kagami-pilot", type=Path, metavar="FORGE_DIR",

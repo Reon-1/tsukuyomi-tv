@@ -188,10 +188,16 @@ Reduced Motion, first-press Idle wake, visibility, intro, exit and YouTube
 handoff. A missing, wrong-sized or late veil used the original halo. A
 delayed completion after switching themes left the new scene intact.
 
-The unsigned candidate is ready for the next controlled review step.
-Physical A/B requires approval to sign and install the exact reviewed
-payload, an available verified restore widget, and the matched camera
-samples and 45-minute lifecycle run in the hardware runbook.
+### Physical observation
+
+The exact reviewed payload was signed and installed with approval. The
+operator reported normal initial use and no noticeable difference in the
+Crimson Moon glow during ordinary viewing. The desktop pixel difference
+therefore did not establish a meaningful panel improvement. Physical
+camera, latency, RAM and sustained-operation measurements are still absent.
+The SDK confirmed reinstallation and launch of stable v1.15.1. Keep the
+slice experimental. See the [physical record](HARDWARE.md#physical-session-status)
+and [visual fidelity roadmap](VISUAL_FIDELITY.md).
 
 ### Regression results
 

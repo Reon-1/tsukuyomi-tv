@@ -96,8 +96,13 @@ remain in the stage for the base scene and fallback.
 The incremental texture estimate is 446,224 bytes of decoded RGBA. The
 global modeled preparation peak is 30,300,976 bytes. These are resource
 estimates. The [Illusion evidence and QA commands](../tools/kagami/ILLUSION.md)
-cover paired desktop captures and host timing. A signed candidate and physical
-A/B measurements are pending separate approval.
+cover paired desktop captures and host timing. The operator reported normal
+initial candidate use and no noticeable glow difference in ordinary TV
+viewing. No camera, latency, RAM or sustained-operation measurements were
+collected. The SDK confirmed stable v1.15.1 restoration and launch. The
+immediate v1.15.0 rollback remains verified. Defer promotion of the Illusion
+glow. [Physical record](../tools/kagami/HARDWARE.md#physical-session-status) ·
+[24-theme audit and roadmap](../tools/kagami/VISUAL_FIDELITY.md)
 
 ## KAGAMI hardware validation
 

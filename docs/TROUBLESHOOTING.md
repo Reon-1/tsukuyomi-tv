@@ -12,11 +12,13 @@ environment. Use a private terminal for device lists and signing diagnostics.
 The deploy command reports SDK status without echoing its raw output.
 
 
-1. Set `sdk="${TSUKUYOMI_TIZEN_SDK:-.tools/tizen-studio}"` and run
-   `"$sdk/tools/sdb" devices`. If absent, connect with
-   `"$sdk/tools/sdb" connect "$TSUKUYOMI_TV_TARGET"` and check again.
-   Expect the endpoint to report `device` and `UA50MU6100`. If the TV address
-   changes, use the confirmed endpoint for both SDB and `deploy.py --target`.
+1. Source the ignored `.env` from the checkout root. Set
+   `sdk="${TSUKUYOMI_TIZEN_SDK:-.tools/tizen-studio}"` and
+   `sdb="${TSUKUYOMI_SDB:-$sdk/tools/sdb}"`. Use that exact SDB client
+   for `"$sdb" devices` and `"$sdb" connect "$TSUKUYOMI_TV_TARGET"`.
+   Expect the configured endpoint to report `device` and `UA50MU6100`
+   before installing. If the TV address changes, update the ignored
+   `.env` and recheck the model.
 2. If direct SDB commands see the TV but the sandboxed deployment reports
    `fatal: server listener(26099) cannot bind`, `Server is not running`, or a
    serial error, retry the same deployment command with approved execution
@@ -27,6 +29,11 @@ The deploy command reports SDK status without echoing its raw output.
    explicit install and launch success messages. A platform `install completed`,
    `cmd_ret:0`, and `launched` establish SDK success. Inspect the TV to establish
    actual Home display, focus, motion, or foreground app handoff.
+
+If routing and the target TCP port work but both clients fail to register the
+TV, the connection is failing at SDB registration. Check the TV's Developer
+Mode host setting against the computer actually running the SDB server.
+A reachable port is not proof of the device model or authorization.
 
 A read-only SDB `dlog -d` attempt on this device returned `closed` without
 app-specific diagnostics. About shows the existing YouTube request trace.
@@ -54,7 +61,7 @@ only exercises filtering and the launch guard.
   Roll back only with authorization. Choose its directory from the
   [rollback inventory](PROJECT_STATE.md#signed-artifacts) and verify its hash.
   Use `python -B deploy.py --restore-stable-widget "$stable_widget"` for
-  the approved v1.15.0 or v1.14.0 rollback. The command pins its SHA-256 and verifies
+  the approved v1.15.1, v1.15.0 or v1.14.0 restore artifact. The command pins its SHA-256 and verifies
   signatures before transfer. Use the SDK CLI for other approved older packages.
   Install over the existing identity without uninstalling or resetting the TV.
 

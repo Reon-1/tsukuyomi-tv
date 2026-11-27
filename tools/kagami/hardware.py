@@ -9,6 +9,9 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import tempfile
 import statistics
 import sys
 from xml.etree import ElementTree
@@ -16,6 +19,7 @@ from zipfile import BadZipFile, ZipFile
 
 import deploy
 from tools.kagami.atlas import PACKED
+from tools.kagami.illusion import OUTPUT as VEIL, SCRIPT as VEIL_SCRIPT, apply_illusion
 from tools.kagami.pilot import LINK, SOURCE
 
 
@@ -27,12 +31,14 @@ PILOTS = (
      "ab17d7308077e0c85f39162d1e80d7aedf8f3bdbbc8d352242fbdbc62c253e0b", PACKED,
      {"scene.js"}),
 )
+BUILD_SCENES = {"stable": None, "forge": "crimson_moon", "atlas": "eclipse", "illusion": "crimson_moon"}
+ILLUSION_CHANGED = {"scene.js", "eternal-effects.js", "index.html"}
+ILLUSION_ASSETS = deploy.ASSETS + (VEIL, VEIL_SCRIPT)
 COLUMNS = ("trial", "build", "scene", "motion", "viewport", "metric", "fps", "start_frame", "end_frame")
 METRICS = {"cold_start", "warm_start", "input", "idle_wake", "transition_in",
            "transition_out", "visible_hold"}
 RELEASES = {
-    "release": ("release-tsukuyomi-1.15.1",
-                "bf5698d2207daa232f59080c16d13fbd65c85f0c5529ef55d7a3a5a6e2b21fdd"),
+    "release": ("release-tsukuyomi-1.15.1", deploy.RELEASE_SHA256),
     "rollback": ("release-tsukuyomi-1.15.0",
                  "0a568a97f38c7a75d16f85f566c2bbc8739481b88da26058d9c225f2db320434"),
 }
@@ -99,6 +105,86 @@ def verify(root=None):
     return checked
 
 
+def illusion_payload(stage, bundle, root):
+    """Verify the saved stage against the pinned baseline and the reviewed overlay."""
+    releases = verify_release(root)
+    directory, digest = RELEASES["release"]
+    baseline, _ = checked_path(f".tools/{directory}/TSUKUYOMI.wgt", digest, root)
+    if stage.absolute() != stage.resolve(strict=True) or not stage.is_dir():
+        raise ValueError("expected a real preserved stage")
+    # Read only the known widget tree. Reject links, special files and any
+    # extra file or subdirectory before reading staged payload bytes.
+    paths = {Path(name) for name in ILLUSION_ASSETS}
+    dirs = {parent for path in paths for parent in path.parents}
+    for parent in sorted(dirs, key=lambda path: len(path.parts)):
+        for entry in (stage / parent).iterdir():
+            relative = entry.relative_to(stage)
+            if (entry.is_symlink() or
+                    not ((relative in dirs and entry.is_dir()) or (relative in paths and entry.is_file()))):
+                raise ValueError("unexpected staged member")
+    total = sum((stage / name).stat().st_size for name in ILLUSION_ASSETS)
+    if total > 32 * 1024 * 1024:
+        raise ValueError("staged payload exceeds the size limit")
+
+    with ZipFile(baseline) as original, tempfile.TemporaryDirectory() as scratch:
+        expected = Path(scratch)
+        for name in ILLUSION_CHANGED | {"scene-art.js", "eternal-art.js", SOURCE}:
+            path = expected / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(original.read(name))
+        apply_illusion(expected, bundle)
+        overlay = ILLUSION_CHANGED | {VEIL, VEIL_SCRIPT}
+        payload = {}
+        sha = hashlib.sha256()
+        for name in sorted(ILLUSION_ASSETS):
+            content = (expected / name).read_bytes() if name in overlay else original.read(name)
+            with (stage / name).open("rb") as file:
+                if file.read(len(content) + 1) != content:
+                    raise ValueError("staged bytes differ from the reviewed Illusion payload")
+            payload[name] = content
+            sha.update(name.encode("ascii") + b"\0" + hashlib.sha256(content).digest())
+    return payload, {"files": len(payload), "bytes": total, "payload_sha256": sha.hexdigest(),
+                     "restore": releases["release"], "rollback": releases["rollback"]}
+
+
+def illusion_widget(widget, payload):
+    if (widget.absolute() != widget.resolve(strict=True) or not widget.is_file()
+            or widget.stat().st_size > 64 * 1024 * 1024):
+        raise ValueError("invalid signed experimental widget")
+    deploy.validate_widget(widget, ILLUSION_ASSETS)
+    with ZipFile(widget) as archive:
+        if any(archive.read(name) != content for name, content in payload.items()):
+            raise ValueError("signed payload differs from the verified unsigned stage")
+    with widget.open("rb") as handle:
+        return {"sha256": hashlib.file_digest(handle, "sha256").hexdigest(), "bytes": widget.stat().st_size}
+
+
+def sign_illusion(payload, sdk, profile, output):
+    """Sign a private copy of the exact verified bytes using the installed SDK profile."""
+    if not profile or not output or not output.parent.is_dir():
+        raise ValueError("provide the installed signing profile and a new private output directory")
+    if output.resolve().is_relative_to(deploy.ROOT) and not output.resolve().is_relative_to(deploy.ROOT / ".local"):
+        raise ValueError("use .local or a private output directory outside the checkout")
+    tizen = sdk.resolve(strict=True) / "tools" / "ide" / "bin" / "tizen"
+    if not os.access(tizen, os.X_OK):
+        raise ValueError("missing portable Tizen Web CLI")
+    with tempfile.TemporaryDirectory() as scratch:
+        stage = Path(scratch) / "app"
+        for name, content in payload.items():
+            path = stage / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        deploy.run([tizen, "package", "-t", "wgt", "-s", profile, "--", stage])
+        widgets = list(stage.glob("*.wgt"))
+        if len(widgets) != 1:
+            raise ValueError("expected exactly one signed experimental widget")
+        result = illusion_widget(widgets[0], payload)
+        output.mkdir(mode=0o700)
+        with (output / "TSUKUYOMI-KAGAMI.wgt").open("xb") as handle, widgets[0].open("rb") as source:
+            shutil.copyfileobj(source, handle)
+    return result
+
+
 def numbers(values):
     ordered = sorted(values)
     return {
@@ -122,10 +208,9 @@ def summarize(handle):
             trial, fps, start, end = (int(row[name]) for name in ("trial", "fps", "start_frame", "end_frame"))
             build, scene, motion, viewport, metric = (row[name] for name in COLUMNS[1:6])
             if (not 1 <= trial <= 1_000_000 or fps not in (120, 240) or not 0 <= start <= end <= 1_000_000_000
-                    or build not in {"stable", "forge", "atlas"}
+                    or build not in BUILD_SCENES
                     or scene not in {"crimson_moon", "eclipse"}
-                    or (build == "forge" and scene != "crimson_moon")
-                    or (build == "atlas" and scene != "eclipse")
+                    or BUILD_SCENES[build] not in (None, scene)
                     or motion not in {"light", "full", "static", "reduced"}
                     or viewport not in {"1920x1080", "1280x720"} or metric not in METRICS):
                 raise ValueError
@@ -142,12 +227,12 @@ def summarize(handle):
     for (scene, motion, viewport, metric, fps), group in sorted(groups.items()):
         summary = dict(scene=scene, motion=motion, viewport=viewport, metric=metric, camera_fps=fps)
         variants = {build: {trial: ms for (source, trial), ms in group.items() if source == build}
-                    for build in ("stable", "forge", "atlas")}
+                    for build in BUILD_SCENES}
         summary["samples"] = {build: numbers(list(samples.values()))
                               for build, samples in variants.items() if samples}
         paired = {}
         stable = variants["stable"]
-        for build in ("forge", "atlas"):
+        for build in sorted(BUILD_SCENES.keys() - {"stable"}):
             candidate = variants[build]
             trials = sorted(candidate.keys() & stable.keys())
             if trials:
@@ -166,6 +251,17 @@ def main():
                                help="Directory containing the documented widget subdirectories")
     verify_parser.add_argument("--release", action="store_true",
                                help="Verify v1.15.1 and the immediate v1.15.0 rollback")
+    experiment = commands.add_parser("illusion", help="Verify or sign the reviewed unsigned Illusion stage")
+    experiment.add_argument("--stage", type=Path, required=True)
+    experiment.add_argument("--bundle", type=Path, required=True)
+    experiment.add_argument("--artifact-root", type=Path,
+                            default=os.environ.get("KAGAMI_ARTIFACT_ROOT") or deploy.ROOT / ".tools")
+    action = experiment.add_mutually_exclusive_group()
+    action.add_argument("--widget", type=Path, help="Check a signed widget against the reviewed stage")
+    action.add_argument("--sign-to", type=Path, help="Sign into a new private directory")
+    experiment.add_argument("--sdk", type=Path,
+                            default=os.environ.get("TSUKUYOMI_TIZEN_SDK") or deploy.ROOT / ".tools/tizen-studio")
+    experiment.add_argument("--profile", default=os.environ.get("TSUKUYOMI_TIZEN_PROFILE"))
     reduce = commands.add_parser("summarize")
     reduce.add_argument("csv", type=Path)
     args = parser.parse_args()
@@ -173,11 +269,19 @@ def main():
         if args.command == "verify":
             root = args.artifact_root.resolve(strict=True)
             result = verify_release(root) if args.release else verify(root)
+        elif args.command == "illusion":
+            root = args.artifact_root.resolve(strict=True)
+            payload, result = illusion_payload(args.stage, args.bundle, root)
+            if args.widget:
+                result["signed"] = illusion_widget(args.widget, payload)
+            if args.sign_to:
+                result["signed"] = sign_illusion(payload, args.sdk, args.profile, args.sign_to)
         else:
             with args.csv.open(encoding="utf-8", newline="") as handle:
                 result = summarize(handle)
         print(json.dumps(result, indent=2))
-    except (OSError, ValueError, KeyError, AttributeError, BadZipFile, ElementTree.ParseError):
+    except (OSError, ValueError, KeyError, AttributeError, BadZipFile, ElementTree.ParseError,
+            ImportError, subprocess.SubprocessError):
         # A local path, archive member or rejected CSV cell can contain private data.
         sys.exit("Hardware validation failed. Check the local artifacts or CSV schema privately.")
 

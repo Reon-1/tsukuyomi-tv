@@ -7,6 +7,9 @@
   scene deadline and fallback.
 - Added paired Home and Idle capture tests, desktop callback timing and
   local bake comparisons. Kept the v1.15.1 release and default stage intact.
+- Recorded the TV operator's initial-use feedback. The Illusion glow was
+  indistinguishable in ordinary viewing. Restored stable v1.15.1 and
+  documented the implemented motion and visual opportunities in all 24 themes.
 
 ## Unreleased · KAGAMI Illusion foundation
 

@@ -1,7 +1,7 @@
 # KAGAMI v0.4 · Illusion
 
 The [measured v1.15.1 baseline](BASELINE.md) and the
-[Illusion contract and desktop results](ILLUSION.md) cover the first Crimson Moon slice.
+[Illusion contract and desktop results](ILLUSION.md) cover the first Crimson Moon slice. The [24-theme visual audit and roadmap](VISUAL_FIDELITY.md) records the panel feedback and prioritizes character motion and more legible atmosphere.
 
 KAGAMI audits TSUKUYOMI artwork and compiles opt-in effect crops on the development machine. Observatory reads the checkout's `app/` and `themes/` trees. Forge writes separate crop and atlas bundles. Illusion bakes lighting and haze for an opt-in unsigned stage. The default Tizen widget build uses the Python pipeline.
 

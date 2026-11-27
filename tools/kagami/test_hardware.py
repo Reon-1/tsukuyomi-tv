@@ -26,6 +26,16 @@ class HardwareTests(unittest.TestCase):
         self.assertEqual(group["samples"]["stable"], {"n": 2, "median_ms": 125, "p95_ms": 150})
         self.assertEqual(group["paired_deltas"]["atlas"], {"n": 1, "median_ms": -50, "p95_ms": -50})
 
+    def test_illusion_pairs_only_with_crimson_moon(self):
+        group, = summarize(measurements(
+            "1,stable,crimson_moon,light,1920x1080,idle_wake,240,0,10",
+            "1,illusion,crimson_moon,light,1920x1080,idle_wake,240,20,33",
+        ))
+        self.assertEqual(group["paired_deltas"]["illusion"],
+                         {"n": 1, "median_ms": 12.5, "p95_ms": 12.5})
+        with self.assertRaisesRegex(ValueError, "line 2"):
+            summarize(measurements("1,illusion,eclipse,light,1920x1080,idle_wake,240,0,10"))
+
     def test_empty_mislabeled_duplicate_and_private_values_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "no physical samples"):
             summarize(measurements())
