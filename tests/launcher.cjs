@@ -6,7 +6,8 @@ const { runInNewContext } = require('node:vm');
 const { chromium } = require('playwright');
 
 const testRoot = path.resolve(process.env.TSUKUYOMI_TEST_ROOT || path.join(__dirname, '..'));
-const app = pathToFileURL(path.join(testRoot, 'app/index.html')).href;
+const appDir = process.env.TSUKUYOMI_TEST_APP_DIR || path.join(testRoot, 'app');
+const app = pathToFileURL(path.resolve(appDir, 'index.html')).href;
 const youtube = '9Ur5IzDKqV.TizenYouTube';
 const netflix = 'org.tizen.netflix-app';
 
@@ -18,7 +19,31 @@ async function fixture(browser, pins, options = {}) {
     page.on('pageerror', error => { throw error; });
     await page.addInitScript(({ pins, netflix, options }) => {
         const preferences = { intro: Boolean(options.intro), handoff: false, ...options.preferences };
+        if (options.deterministic) Math.random = () => 0;
         window.weatherRequests = [];
+        if (options.illusionAssets) {
+            const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+            const delayed = [];
+            window.illusionRequests = 0;
+            window.releaseIllusion = () => delayed.splice(0).forEach(release => release());
+            Object.defineProperty(HTMLImageElement.prototype, 'src', {
+                ...src,
+                set(value) {
+                    if (!value.endsWith('/illusion-veil.png')) {
+                        src.set.call(this, value);
+                        return;
+                    }
+                    window.illusionRequests++;
+                    if (options.illusionAssets === 'late') {
+                        delayed.push(() => src.set.call(this, value));
+                    } else {
+                        const file = { missing: 'missing-veil.png', size: 'dust.png' }[options.illusionAssets];
+                        src.set.call(this, file ? value.replace('illusion-veil.png', file) : value);
+                    }
+                }
+            });
+        }
+
         if (options.mockWeather) {
             class MockWeatherRequest {
                 open(method, url) { this.method = method; this.url = url; }
@@ -146,11 +171,22 @@ async function run() {
     testCaptionLibrary();
     testShinobiRegistrations();
     testRotationPolicy();
+    const browserArgs = ['--allow-file-access-from-files'];
+    // Keep pixel comparisons on Chromium's software rendering path.
+    if (process.argv.includes('--kagami-illusion')) browserArgs.push('--disable-gpu');
     const browser = await chromium.launch({
         executablePath: process.env.CHROME || undefined,
-        args: ['--allow-file-access-from-files']
+        args: browserArgs
     });
     try {
+        if (process.argv.includes('--kagami-illusion')) {
+            await testKagamiIllusion(browser);
+            return;
+        }
+        if (process.argv.includes('--kagami-illusion-timing')) {
+            await testIllusionTiming(browser);
+            return;
+        }
         if (process.argv.includes('--kagami-timing')) {
             await testKagamiTiming(browser);
             return;
@@ -1255,6 +1291,38 @@ async function checkCaptionWrap(page, captions, id) {
 }
 
 // Real browser callback timing. Keep the fixture's fake clock disabled for this mode.
+async function sampleFrames(page) {
+    const runs = [];
+    for (let trial = 0; trial < 3; trial++) {
+        runs.push(await page.evaluate(() => new Promise((resolve, reject) => {
+            const gaps = [];
+            let first;
+            let previous;
+            let handle;
+            const timer = setTimeout(() => {
+                cancelAnimationFrame(handle);
+                reject(new Error('requestAnimationFrame sampling timed out'));
+            }, 10000);
+            function frame(now) {
+                if (first === undefined) first = now;
+                if (previous !== undefined) gaps.push(now - previous);
+                previous = now;
+                if (now - first < 3000) {
+                    handle = requestAnimationFrame(frame);
+                    return;
+                }
+                clearTimeout(timer);
+                gaps.sort((a, b) => a - b);
+                const value = fraction => Number(gaps[Math.ceil(gaps.length * fraction) - 1].toFixed(2));
+                resolve({ samples: gaps.length, p50_ms: value(.5), p95_ms: value(.95),
+                    max_ms: value(1), over_25_ms: gaps.filter(gap => gap > 25).length });
+            }
+            handle = requestAnimationFrame(frame);
+        })));
+    }
+    return runs;
+}
+
 async function testKagamiTiming(browser) {
     const results = [];
     for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
@@ -1273,34 +1341,7 @@ async function testKagamiTiming(browser) {
                         && !stage.classList.contains('scene-curtained') && hair.hidden === (expected === 'static');
                 }, motion);
                 await page.evaluate(() => document.fonts.ready.then(() => true));
-                const runs = [];
-                for (let trial = 0; trial < 3; trial++) {
-                    runs.push(await page.evaluate(() => new Promise((resolve, reject) => {
-                        const gaps = [];
-                        let first;
-                        let previous;
-                        let handle;
-                        const timer = setTimeout(() => {
-                            cancelAnimationFrame(handle);
-                            reject(new Error('requestAnimationFrame sampling timed out'));
-                        }, 10000);
-                        function frame(now) {
-                            if (first === undefined) first = now;
-                            if (previous !== undefined) gaps.push(now - previous);
-                            previous = now;
-                            if (now - first < 3000) {
-                                handle = requestAnimationFrame(frame);
-                                return;
-                            }
-                            clearTimeout(timer);
-                            gaps.sort((a, b) => a - b);
-                            const value = fraction => Number(gaps[Math.ceil(gaps.length * fraction) - 1].toFixed(2));
-                            resolve({ samples: gaps.length, p50_ms: value(.5), p95_ms: value(.95),
-                                max_ms: value(1), over_25_ms: gaps.filter(gap => gap > 25).length });
-                        }
-                        handle = requestAnimationFrame(frame);
-                    })));
-                }
+                const runs = await sampleFrames(page);
                 results.push({ viewport, motion, runs });
             } finally {
                 await page.close();
@@ -2016,6 +2057,266 @@ async function testWeather(browser) {
     assert.equal(await idle.count(), 1);
     assert.equal(await clock.isVisible(), true);
     await page.close();
+}
+
+const illusionHalo = '#eternal-atmosphere i[data-effect="moon_halo"]';
+const illusionTheme = '#stage[data-theme="crimson_moon"]';
+const illusionViewports = [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }];
+const illusionProfiles = ['static', 'light', 'full', 'reduced'];
+
+function illusionStages() {
+    return ['KAGAMI_BASELINE_DIR', 'KAGAMI_ILLUSION_DIR'].map((variable, index) => {
+        assert.ok(process.env[variable], variable + ' must point to a staged widget');
+        return { label: index ? 'illusion' : 'baseline',
+            url: pathToFileURL(path.resolve(process.env[variable], 'index.html')).href };
+    });
+}
+
+const crimsonSelection = { base: 'night', baseMode: 'manual', wallpaper: 'crimson_moon' };
+
+function illusionPreferences(profile, idle) {
+    return { wallpaper: 'night', themeMode: 'manual',
+        motion: profile === 'reduced' ? 'light' : profile, reduced: profile === 'reduced',
+        idle, idleSeconds: 30, idleQuote: true, weather: false, clock: false };
+}
+
+async function checkIllusion(page, variant, profile) {
+    await page.locator(illusionTheme).waitFor();
+    const moving = profile === 'light' || profile === 'full';
+    const selector = illusionHalo;
+    if (!moving) {
+        assert.equal(await page.locator(selector).count(), 0);
+        return;
+    }
+    const expected = variant === 'illusion' ? 'illusion-veil.png' : 'moon_halo.png';
+    await page.waitForFunction(([selector, expected]) => {
+        const node = document.querySelector(selector);
+        return node && node.style.backgroundImage.includes(expected);
+    }, [selector, expected]);
+    assert.equal(await page.locator(selector).count(), 1);
+    assert.equal(await page.locator('#eternal-atmosphere i[data-effect="dust"]').count(), profile === 'full' ? 4 : 2);
+}
+
+async function testKagamiIllusion(browser) {
+    const [baseline, candidate] = illusionStages();
+    const time = localTime('22:41:00').toISOString();
+    const qa = process.env.QA_DIR;
+    if (qa) fs.mkdirSync(qa, { recursive: true, mode: 0o700 });
+    for (const viewport of illusionViewports) {
+        for (const profile of illusionProfiles) {
+            for (const stage of [baseline, candidate]) {
+                const page = await fixture(browser, ['@youtube', '@netflix'], {
+                    app: stage.url, viewport, time, paused: true, deterministic: true,
+                    illusionAssets: 'observe', eternal: crimsonSelection, preferences: illusionPreferences(profile, true)
+                });
+                try {
+                    await checkIllusion(page, stage.label, profile);
+                    const snapshot = async state => {
+                        await page.evaluate(async () => {
+                            await document.fonts.ready;
+                            for (const animation of document.getAnimations()) {
+                                if (animation.effect.target.dataset.effect) {
+                                    animation.pause();
+                                    await animation.ready;
+                                    const timing = animation.effect.getTiming();
+                                    animation.currentTime = timing.delay + timing.duration * .56;
+                                } else if (Number.isFinite(animation.effect.getComputedTiming().endTime)) {
+                                    animation.finish();
+                                }
+                            }
+                        });
+                        if (qa) {
+                            // Wait for the compositor to settle after seeking the
+                            // animation and finishing UI transitions.
+                            await page.waitForFunction(() => document.getElementById('wallpaper').naturalWidth === 1920);
+                            let previous = await page.screenshot();
+                            for (let sample = 0; sample < 4; sample++) {
+                                const next = await page.screenshot();
+                                if (next.equals(previous)) {
+                                    fs.writeFileSync(path.join(qa,
+                                        [stage.label, viewport.height, profile, state].join('-') + '.png'), next);
+                                    return;
+                                }
+                                previous = next;
+                            }
+                            assert.fail('Illusion capture did not settle: ' + [stage.label, viewport.height, profile, state]);
+                        }
+                    };
+                    await current(page, 'home', 'youtube');
+                    await page.clock.runFor(1200);
+                    await key(page, 39);
+                    await current(page, 'home', 'netflix');
+                    await key(page, 37);
+                    await current(page, 'home', 'youtube');
+                    await page.clock.runFor(350);
+                    assert.ok(await page.locator('#idle-quote').isVisible());
+                    if (stage === candidate && ['light', 'full'].includes(profile)) {
+                        const registration = await page.locator(illusionHalo).evaluate(async node => {
+                            const { box, crop, canvas, opacity, travel, period } = TsukuyomiIllusion;
+                            const style = getComputedStyle(node);
+                            const animation = node.getAnimations()[0];
+                            animation.pause();
+                            await animation.ready;
+                            const delay = animation.effect.getTiming().delay;
+                            animation.currentTime = delay + period - 1;
+                            const start = [Number(style.opacity), new DOMMatrix(style.transform).m41];
+                            animation.currentTime = delay + period * .56;
+                            const peak = [Number(style.opacity), new DOMMatrix(style.transform).m41,
+                                new DOMMatrix(style.transform).m42];
+                            return { actual: [node.offsetLeft, node.offsetTop, node.offsetWidth, node.offsetHeight],
+                                box, start, peak, opacity, travel, crop, canvas, size: style.backgroundSize,
+                                origin: style.transformOrigin, period: animation.effect.getTiming().duration };
+                        });
+                        assert.deepEqual(registration.actual, registration.box);
+                        const matchPose = (actual, expected) => actual.forEach((number, i) => {
+                            assert.ok(Math.abs(number - expected[i]) < .001, actual.join(', '));
+                        });
+                        matchPose(registration.start, [registration.opacity[0] / 1000, 0]);
+                        matchPose(registration.peak, [registration.opacity[1] / 1000, ...registration.travel]);
+                        assert.equal(registration.period, 25200);
+                        assert.equal(registration.origin, '238.5px 258px');
+                        for (const [axis, size] of registration.size.split(' ').entries()) {
+                            assert.ok(Math.abs(parseFloat(size) - 100 * registration.crop[2 + axis]
+                                / registration.canvas[axis]) < .001);
+                        }
+                    }
+                    if (stage === candidate) {
+                        assert.equal(await page.evaluate(() => window.illusionRequests),
+                            ['static', 'reduced'].includes(profile) ? 0 : 1);
+                    }
+                    await snapshot('home');
+                    await page.clock.runFor(30500);
+                    await page.locator('#stage.cinematic-idle').waitFor();
+                    await checkIllusion(page, stage.label, profile);
+                    assert.ok(await page.locator('#idle-quote').isVisible());
+                    await snapshot('idle');
+                    await key(page, 39, false);
+                    assert.equal(await page.locator('#stage.cinematic-idle').count(), 0);
+                    await current(page, 'home', 'youtube');
+                    await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keyup', { keyCode: 39 })));
+                } finally {
+                    await page.close();
+                }
+            }
+        }
+        const options = { app: candidate.url, viewport, time, paused: true, deterministic: true,
+            eternal: crimsonSelection, preferences: illusionPreferences('light', false) };
+        for (const failure of ['missing', 'size', 'late']) {
+            const page = await fixture(browser, [], { ...options, illusionAssets: failure });
+            try {
+                await page.clock.runFor(2600);
+                await checkIllusion(page, 'baseline', 'light');
+                await page.evaluate(() => window.releaseIllusion());
+                await page.clock.runFor(2600);
+                await checkIllusion(page, 'baseline', 'light');
+            } finally {
+                await page.close();
+            }
+        }
+        const late = await fixture(browser, [], { ...options, illusionAssets: 'late' });
+        try {
+            await late.locator('#home [data-action=settings]').click();
+            await chooseScene(late, 'lunar_sanctuary');
+            await late.clock.runFor(100);
+            await late.locator('#stage[data-theme=lunar_sanctuary]').waitFor();
+            await late.evaluate(() => window.releaseIllusion());
+            await late.clock.runFor(2600);
+            assert.equal(await late.locator(illusionHalo).count(), 0);
+        } finally {
+            await late.close();
+        }
+        const intro = await fixture(browser, [], {
+            ...options, preferences: { ...options.preferences, intro: true }
+        });
+        try {
+            assert.ok(await intro.locator('#transition').isVisible());
+            assert.equal(await intro.locator(illusionHalo).count(), 0);
+            await intro.clock.runFor(2100);
+            await checkIllusion(intro, 'illusion', 'light');
+        } finally {
+            await intro.close();
+        }
+        const page = await fixture(browser, ['@youtube'], {
+            ...options, preferences: illusionPreferences('static', false)
+        });
+        try {
+            const settings = () => page.locator('#home [data-action=settings]').click();
+            const setting = name => page.locator('#settings [data-action=' + name + ']');
+            await checkIllusion(page, 'illusion', 'static');
+            await settings();
+            await setting('motion').click();
+            await page.clock.runFor(100);
+            await checkIllusion(page, 'illusion', 'light');
+            await key(page, 10009);
+            await page.clock.runFor(240500);
+            const signature = page.locator('[data-effect=moon_halo-event]');
+            assert.match(await signature.getAttribute('style'), /crimson_moon\/moon_halo\.png/);
+            await settings();
+            assert.equal(await signature.count(), 0);
+            await setting('reduced').click();
+            await checkIllusion(page, 'illusion', 'reduced');
+            await setting('reduced').click();
+            await checkIllusion(page, 'illusion', 'light');
+            for (const id of ['lunar_sanctuary', 'crimson_moon', 'lunar_sanctuary', 'crimson_moon']) {
+                await chooseScene(page, id);
+                await page.clock.runFor(100);
+                await page.locator('#stage.scene-curtained, #stage[data-theme=' + id + ']').waitFor();
+                await page.clock.runFor(900);
+                await page.locator('#stage[data-theme=' + id + ']').waitFor();
+                if (id === 'crimson_moon') await checkIllusion(page, 'illusion', 'light');
+                else assert.equal(await page.locator(illusionHalo).count(), 0);
+            }
+            await key(page, 10009);
+            for (let i = 0; i < 2; i++) {
+                await visibility(page, true);
+                assert.equal(await page.locator(illusionHalo).count(), 0);
+                await visibility(page, false);
+                await checkIllusion(page, 'illusion', 'light');
+            }
+            await key(page, 10009);
+            await page.locator('#confirm [data-action=exit]').click();
+            assert.equal(await page.locator(illusionHalo).count(), 0);
+            assert.ok(await page.locator('#transition').isVisible());
+            await page.clock.runFor(2100);
+            await checkIllusion(page, 'illusion', 'light');
+            await page.locator('#dock [data-action=youtube]').first().focus();
+            await key(page, 13);
+            assert.equal(await page.locator(illusionHalo).count(), 0);
+            assert.deepEqual(await page.evaluate(() => window.calls),
+                [['http://tizen.org/appcontrol/operation/default', youtube]]);
+        } finally {
+            await page.close();
+        }
+    }
+    console.log('Crimson Moon Illusion profiles, lifecycle, event, registration and fallback passed at 1080p and 720p.');
+}
+
+async function testIllusionTiming(browser) {
+    const results = [];
+    for (const viewport of illusionViewports) {
+        for (const profile of illusionProfiles.slice(0, 3)) {
+            for (const stage of illusionStages()) {
+                const page = await fixture(browser, ['@youtube', '@netflix'], {
+                    app: stage.url, viewport, realTime: true, eternal: crimsonSelection,
+                    preferences: { ...illusionPreferences(profile, false), idleQuote: false }
+                });
+                try {
+                    await checkIllusion(page, stage.label, profile);
+                    await page.waitForFunction(() => document.getElementById('wallpaper').naturalWidth === 1920);
+                    await page.evaluate(() => document.fonts.ready.then(() => true));
+                    results.push({ viewport, profile, stage: stage.label, runs: await sampleFrames(page) });
+                } finally {
+                    await page.close();
+                }
+            }
+        }
+    }
+    for (let i = 0; i < results.length; i += 2) {
+        const [base, candidate] = results.slice(i, i + 2);
+        candidate.needs_repeat = candidate.runs.some((run, j) => run.p95_ms > base.runs[j].p95_ms + 2)
+            || candidate.runs.reduce((count, run) => count + run.over_25_ms, 0) > 1;
+    }
+    console.log(JSON.stringify({ browser: browser.version(), metric: 'headless_request_animation_frame', results }, null, 2));
 }
 
 async function testKagamiPilot(browser) {

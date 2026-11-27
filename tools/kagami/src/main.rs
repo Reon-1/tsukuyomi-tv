@@ -1,18 +1,21 @@
 #![forbid(unsafe_code)]
 
-use kagami::{forge, inspect, Budgets, Report, Totals};
+use kagami::{forge, illusion, inspect, Budgets, Report, Totals};
 use std::io::{self, BufWriter, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const USAGE: &str = "KAGAMI v0.3.1 — Hardware Validation
-Usage: kagami <scan|analyze|validate|compile> [--root PATH] [--json] [--max-texture-edge PX] [--max-scene-mib MIB]
+const USAGE: &str = "KAGAMI — TSUKUYOMI Asset Tools
+Usage: kagami <scan|analyze|validate|compile|illusion> [--root PATH] [--json] [--max-texture-edge PX] [--max-scene-mib MIB]
 
   scan      Summarize application, source and per-theme asset inventory
   analyze   Show scene texture estimates, atlas occupancy and optimization candidates
   validate  Check images, references, registries and budgets. Exit 1 on validation errors
   compile   Crop an Eternal Cycle PNG or the Eclipse hair atlas
             kagami compile --asset APP_PATH --out-dir NEW_DIR [--dry-run] [--root PATH] [--json]
+  illusion  Bake the registered Crimson Moon glow and haze
+            kagami illusion --out-dir NEW_DIR [--dry-run] [--root PATH] [--json]
+            kagami illusion --verify BUNDLE [--root PATH]
   --root    Repository root, or KAGAMI_ROOT. Defaults to the nearest ancestor with app/ and themes/
   --json    Write the full versioned report to stdout
   --max-texture-edge  Maximum runtime image width or height (default: 2048)
@@ -24,6 +27,12 @@ enum Command {
     Analyze,
     Validate,
     Compile,
+    Illusion,
+}
+
+enum Illusion {
+    Bake(PathBuf, bool),
+    Verify(PathBuf),
 }
 
 struct Options {
@@ -32,6 +41,7 @@ struct Options {
     json: bool,
     budgets: Budgets,
     compile: Option<(String, PathBuf, bool)>,
+    illusion: Option<Illusion>,
 }
 
 fn positive<T: std::str::FromStr + Default + PartialOrd>(
@@ -54,13 +64,14 @@ fn options(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<
         Some("analyze") => Command::Analyze,
         Some("validate") => Command::Validate,
         Some("compile") => Command::Compile,
+        Some("illusion") => Command::Illusion,
         Some("-h" | "--help") => return Ok(None),
         _ => return Err(format!("unknown command {arg:?}")),
     };
     let mut json = false;
     let mut root = None;
     let mut budgets = Budgets::default();
-    let (mut asset, mut out_dir, mut dry_run) = (None, None, false);
+    let (mut asset, mut out_dir, mut verify, mut dry_run) = (None, None, None, false);
     while let Some(arg) = args.next() {
         let flag = arg.to_str().ok_or("options must be UTF-8")?;
         match flag {
@@ -74,13 +85,20 @@ fn options(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<
                         .ok_or("--asset requires a UTF-8 app-relative path")?,
                 );
             }
-            "--out-dir" if matches!(command, Command::Compile) => {
+            "--out-dir" if matches!(command, Command::Compile | Command::Illusion) => {
                 out_dir = Some(PathBuf::from(
                     args.next().ok_or("--out-dir requires a new directory")?,
                 ));
             }
-            "--dry-run" if matches!(command, Command::Compile) => dry_run = true,
-            "--max-texture-edge" | "--max-scene-mib" => {
+            "--verify" if matches!(command, Command::Illusion) => {
+                verify = Some(PathBuf::from(
+                    args.next().ok_or("--verify requires a bundle directory")?,
+                ));
+            }
+            "--dry-run" if matches!(command, Command::Compile | Command::Illusion) => {
+                dry_run = true
+            }
+            "--max-texture-edge" | "--max-scene-mib" if !matches!(command, Command::Illusion) => {
                 let n = args
                     .next()
                     .ok_or_else(|| format!("{flag} requires a value"))?;
@@ -113,6 +131,24 @@ fn options(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<
     let root = root
         .canonicalize()
         .map_err(|e| format!("{}: {e}", root.display()))?;
+    let illusion = if matches!(command, Command::Illusion) {
+        Some(match verify {
+            Some(path) if out_dir.is_none() && !dry_run && !json => Illusion::Verify(path),
+            Some(_) => {
+                return Err(
+                    "--verify cannot be combined with --out-dir, --dry-run or --json".into(),
+                )
+            }
+            None => Illusion::Bake(
+                out_dir
+                    .take()
+                    .ok_or("illusion requires --out-dir or --verify")?,
+                dry_run,
+            ),
+        })
+    } else {
+        None
+    };
     let compile = if matches!(command, Command::Compile) {
         Some((
             asset.ok_or("compile requires --asset")?,
@@ -128,6 +164,7 @@ fn options(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<
         json,
         budgets,
         compile,
+        illusion,
     }))
 }
 
@@ -324,6 +361,28 @@ fn run() -> Result<ExitCode, String> {
         println!("{USAGE}");
         return Ok(ExitCode::SUCCESS);
     };
+    if let Some(Illusion::Verify(bundle)) = &options.illusion {
+        illusion::verify_bundle(&options.root, bundle)?;
+        println!("Crimson Moon Illusion bundle matches the deterministic bake.");
+        return Ok(ExitCode::SUCCESS);
+    }
+    if let Some(Illusion::Bake(out_dir, dry_run)) = &options.illusion {
+        let manifest = illusion::compile(&options.root, out_dir, *dry_run)?;
+        if options.json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?
+            );
+        } else if *dry_run {
+            println!("Crimson Moon Illusion bake passed geometry and residency checks (dry run).");
+        } else {
+            println!(
+                "Crimson Moon Illusion bundle written to {}",
+                out_dir.display()
+            );
+        }
+        return Ok(ExitCode::SUCCESS);
+    }
     if let Some((asset, out_dir, dry_run)) = &options.compile {
         let dry_run = *dry_run;
         if asset == forge::ECLIPSE_HAIR {

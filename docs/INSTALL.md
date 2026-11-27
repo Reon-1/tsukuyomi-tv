@@ -74,6 +74,11 @@ Playwright may need OS libraries on a new host. The asset check verifies
 the generated Eternal outputs from an asset-bearing checkout. The signed
 artifact verifier requires the maintainer’s ignored historical files.
 
+The [Illusion workflow](../tools/kagami/README.md#bake-and-stage-crimson-moon-illusion)
+adds the Crimson Moon experiment to an unsigned stage with
+`--stage-only --kagami-illusion BUNDLE`. Use the ordinary staging command for
+the v1.15.1 baseline and keep both output trees private.
+
 ## Stage, sign and install
 
 Copy `.env.example` to ignored `.env`, fill in values privately, and load it

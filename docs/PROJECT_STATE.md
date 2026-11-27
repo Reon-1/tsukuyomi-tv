@@ -85,6 +85,20 @@ and Acorn ES5 checks passed. Desktop Home and Idle caption checks covered all
 14 scenes at 1080p and 720p. Captures are under `.tools/v1.14-caption-qa/`.
 Physical caption readability and frame pacing remain open.
 
+## KAGAMI v0.4 Illusion
+
+The Crimson Moon slice is available through unsigned local staging. The
+candidate substitutes a single 334 × 334 glow and haze texture in the
+continuous halo slot for Light and Full. Static, Reduced Motion, and the
+signature event keep their baseline behavior. The original wallpaper and halo
+remain in the stage for the base scene and fallback.
+
+The incremental texture estimate is 446,224 bytes of decoded RGBA. The
+global modeled preparation peak is 30,300,976 bytes. These are resource
+estimates. The [Illusion evidence and QA commands](../tools/kagami/ILLUSION.md)
+cover paired desktop captures and host timing. A signed candidate and physical
+A/B measurements are pending separate approval.
+
 ## KAGAMI hardware validation
 
 The foundation branch reverified the existing v1.15.1 archive and immediate

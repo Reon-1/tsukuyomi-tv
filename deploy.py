@@ -244,13 +244,13 @@ def run(command, *, success=None):
         raise ValueError(f"Tizen SDK did not confirm {command[1]} (exit {result.returncode}).")
 
 
-def stage_app(destination, kagami_pilot=None, kagami_atlas=None, *, artwork_root=None):
-    """Copy the production allowlist, then optionally apply the Forge overlay."""
+def stage_app(destination, kagami_pilot=None, kagami_atlas=None, *, artwork_root=None, kagami_illusion=None):
+    """Copy the production allowlist, then optionally apply one local overlay."""
     from tools.local_art import local_art_path, verified_bytes
 
     validate_manifest((ROOT / "app" / "config.xml").read_bytes())
     validate_network_policy((ROOT / "app" / "index.html").read_bytes())
-    if kagami_pilot and kagami_atlas:
+    if sum(map(bool, (kagami_pilot, kagami_atlas, kagami_illusion))) > 1:
         raise ValueError("Select one experimental overlay.")
     artwork_root = artwork_root.resolve(strict=True) if artwork_root is not None else None
     roots = (ROOT,) if artwork_root is None else (ROOT, artwork_root)
@@ -280,6 +280,9 @@ def stage_app(destination, kagami_pilot=None, kagami_atlas=None, *, artwork_root
     if kagami_atlas:
         from tools.kagami.atlas import apply_atlas
         return ASSETS + (apply_atlas(destination, kagami_atlas),)
+    if kagami_illusion:
+        from tools.kagami.illusion import apply_illusion
+        return ASSETS + apply_illusion(destination, kagami_illusion)
     return ASSETS
 
 
@@ -307,11 +310,15 @@ def main():
                             help="Stage the Crimson Moon crop")
     experiment.add_argument("--kagami-atlas", type=Path, metavar="FORGE_DIR",
                             help="Stage the Eclipse hair atlas")
+    experiment.add_argument("--kagami-illusion", type=Path, metavar="BUNDLE",
+                            help="Stage the unsigned Crimson Moon Illusion experiment")
     parser.add_argument("--target", default=os.environ.get("TSUKUYOMI_TV_TARGET"),
                         help="Local SDB endpoint or set TSUKUYOMI_TV_TARGET privately")
     args = parser.parse_args()
     install = args.install_widget or args.restore_stable_widget
     experimental = args.kagami_pilot or args.kagami_atlas
+    if args.kagami_illusion and not args.stage_only:
+        parser.error("--kagami-illusion requires --stage-only")
     if experimental and not (args.build_only or args.stage_only):
         parser.error("experimental overlays require --stage-only or --build-only")
     if args.build_only and not args.profile:
@@ -319,7 +326,8 @@ def main():
     if install and not args.target:
         parser.error("provide a local TV target for install or launch")
     if args.stage_only:
-        stage_app(args.stage_only, args.kagami_pilot, args.kagami_atlas, artwork_root=args.artwork_root)
+        stage_app(args.stage_only, args.kagami_pilot, args.kagami_atlas, artwork_root=args.artwork_root,
+                  kagami_illusion=args.kagami_illusion)
         print(f"Staged unsigned widget: {args.stage_only.name}")
         return
 

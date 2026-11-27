@@ -2,6 +2,7 @@
 
 mod assets;
 pub mod forge;
+pub mod illusion;
 mod project;
 
 use assets::{issue, Asset, Issue, Severity};

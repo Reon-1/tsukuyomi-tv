@@ -59,7 +59,7 @@ fn get(root: &Path, path: &str) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("{path}: {e}"))
 }
 
-fn output_path(root: &Path, output: &Path) -> Result<PathBuf, String> {
+pub(crate) fn output_path(root: &Path, output: &Path) -> Result<PathBuf, String> {
     let name = output
         .file_name()
         .ok_or("output needs a new directory name")?;
@@ -176,7 +176,7 @@ pub fn compile(
     Ok(manifest)
 }
 
-fn encode(pixels: &image::RgbaImage) -> Result<Vec<u8>, String> {
+pub(crate) fn encode(pixels: &image::RgbaImage) -> Result<Vec<u8>, String> {
     let mut png = Vec::new();
     PngEncoder::new_with_quality(&mut png, CompressionType::Best, FilterType::Adaptive)
         .write_image(
@@ -189,7 +189,11 @@ fn encode(pixels: &image::RgbaImage) -> Result<Vec<u8>, String> {
     Ok(png)
 }
 
-fn write_bundle(out_dir: &Path, manifest: &impl Serialize, png: &[u8]) -> Result<(), String> {
+pub(crate) fn write_bundle(
+    out_dir: &Path,
+    manifest: &impl Serialize,
+    png: &[u8],
+) -> Result<(), String> {
     let mut json = serde_json::to_vec_pretty(manifest).map_err(|e| e.to_string())?;
     json.push(b'\n');
     fs::create_dir(out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;

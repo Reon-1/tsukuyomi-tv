@@ -96,9 +96,14 @@ public tools checkout. Deployment can source missing, hash-checked allowlisted
 images from that root directly into an unsigned stage. Keep benchmark and
 staging output in ignored or private directories. [Workspace setup](INSTALL.md#import-local-artwork)
 
-Illusion uses deterministic Rust preprocessing with a staged, versioned
-manifest and an ES5 consumer. The proposed consumer uses existing request
-identity, lifecycle and quality settings. [Illusion specification](../tools/kagami/ILLUSION.md)
+The unsigned Crimson Moon Illusion stage adds a cropped RGBA glow and haze
+texture and classic generated data. The stage-only adapter uses the existing
+scene request and deadline to check the optional texture’s dimensions.
+The atmosphere pool substitutes one continuous halo after a successful
+commit. Its signature event still uses the original PNG. Static and Reduced
+Motion use the original opaque wallpaper, and failed requests keep the
+baseline halo. The default stage copies the unmodified production files.
+[Illusion contract and desktop results](../tools/kagami/ILLUSION.md)
 
 The production build continues to stage the generated production files. The
 build-only Eclipse experiment adds a validated packed hair texture and a

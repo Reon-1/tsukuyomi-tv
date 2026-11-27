@@ -29,3 +29,177 @@ Use the existing `image` PNG/JPEG support and local `serde`, `serde_json` and `s
 3. Verify at 1080p and 720p. Review the halo edge and motion in Home and Idle, compare unchanged UI/focus and pixels outside the effect envelope against the baseline, and run repeated theme switches and late/missing/wrong-sized asset tests. Collect three desktop timing windows per profile and viewport on the same host. Repeat a comparison if callback p95 regresses by more than 2 ms or repeated long gaps appear. Review visuals separately from callback timing.
 4. After separate approval, compare the exact signed candidate with the installed baseline using the [hardware runbook](HARDWARE.md). Use at least ten paired samples per latency metric and matched detached pacing captures. Target a median input or transition delta no higher than one 60 Hz frame (16.7 ms), a p95 delta no higher than two, and no visible repeated stalls or lifecycle failures in 45 minutes. Treat camera quantization and sample size as part of review. Retain and verify the v1.15.1 restore widget and immediate rollback before any candidate install. Keep Light as default if Full remains unreviewed.
 5. Expand only after the slice passes. Add one depth-aware theme and a uniform atlas case, then cap effect counts and residency across all 24 scenes. Revisit extended quality options on evidence from the target.
+
+## Implemented bundle and staged consumer
+
+Illusion schema 1 has kind `illusion-scene` and the existing
+`crimson_moon` scene ID. The only role is the continuous `moon_halo`.
+The compiler uses the registered 384 × 384 halo’s alpha as its authored
+matte. Source RGB has no effect. Input is a still 8- or 16-bit RGBA PNG with
+IHDR, IDAT and IEND, capped at 512 KiB. The decoder’s allocation limit is
+4 MiB. The exact canvas bounds the two passes and scratch storage. Blank
+results and crops with insufficient room for a full isolation gutter fail.
+
+| Parameter | Glow | Haze |
+| --- | ---: | ---: |
+| Tint in sRGB | 235, 85, 112 | 224, 125, 148 |
+| Coverage multiplier in units of 1/65,535 | 53,738 | 24,576 |
+| Tent radius in matte texels | 6 | 20 |
+| Approximate radius in stage px | 7.45 × 8.06 | 24.84 × 26.88 |
+
+Each separable tent pass clamps to the canvas and rounds half up after
+dividing by the sum of weights. The constant tint allows filtering alpha
+before multiplying by each linear tint. The checked-in sRGB lookup table
+version 1 quantizes the IEC sRGB transfer function to 16-bit linear values.
+Glow composites over haze in linear premultiplied light, with one final
+unpremultiply. The encoder chooses the nearest LUT entry and rounds final
+coverage to RGBA8. Fully transparent texels have zero RGB, including the
+two-texel gutter. PNG uses Forge’s Best compression and Adaptive filter.
+This veil uses no noise. A static lighting composite, authored depth and
+animation atlas baking remain future work. The opaque wallpaper is unchanged.
+
+The two-file bundle contains `texture.png` and declarative `manifest.json`.
+The manifest fixes the kind, profile allowlist, role, and widget-relative
+source and output names. It carries SHA-256, encoded bytes, decoded RGBA
+bytes and dimensions for both rasters. Geometry includes the retained crop
+within the original matte and the logical stage box `[1002, 15, 477, 516]`
+with a centered anchor. The manifest also records the color table, kernel,
+encoder, filter parameters, opacity range, travel, period, and estimated
+static, active-event and preparation costs. The stage adapter rejects
+extra fields, duplicate keys, changed R03 scene registries, unsafe bundle
+members, corrupt or wrong-sized images, inconsistent hashes, noncanonical
+transparent pixels, and exceeded limits. `kagami illusion --verify` also
+re-bakes and checks exact output bytes. The stage emits only classic JS
+data and the PNG. The bundle manifest, compiler, any extra source copies, and evidence stay
+on the host.
+
+The ES5 integration uses the existing 2.5-second scene request deadline.
+When opting into motion on an already displayed Crimson Moon, it uses the
+same request mechanism for the optional role alone. It keeps the original
+scene configuration if the asset is missing, wrong-sized or late. Static
+and Reduced Motion prepare the base without the veil. The existing
+atmosphere renderer clears the effect when hidden, during intro and exit,
+or on native handoff. In Light and Full the single texture uses the
+original stage box, opacity 0.105–0.360, translation from `[0, 0]` to
+`[-6, 3]` stage pixels, and a 25.2-second loop. It has no runtime filter or
+blend mode. The signature event uses the original halo and its existing
+schedule. The normal deployment path and release remain byte-identical.
+
+### Reproduce on the host
+
+Build and stage both variants using the [CLI workflow](README.md#bake-and-stage-crimson-moon-illusion).
+Use the repository’s desktop dependencies and a local Chrome executable.
+Point `TSUKUYOMI_TEST_ROOT` at the matching asset-bearing checkout.
+
+```sh
+export KAGAMI_BASELINE_DIR="$work/baseline"
+export KAGAMI_ILLUSION_DIR="$work/candidate"
+export QA_DIR="$work/captures"
+npm --prefix tests test -- --kagami-illusion
+python -B -m tools.kagami.compare_illusion "$QA_DIR"
+node tests/launcher.cjs --kagami-illusion-timing > "$work/timing.json"
+TSUKUYOMI_TEST_APP_DIR="$KAGAMI_ILLUSION_DIR" npm --prefix tests test
+TSUKUYOMI_TEST_APP_DIR="$KAGAMI_ILLUSION_DIR" npm --prefix tests test -- --scene-layouts
+python -B -m tools.kagami.benchmark --illusion --samples 7 --output-dir "$work/bench"
+```
+
+Three real-time windows per profile and viewport use the steady Home view.
+The visual pass uses Chromium’s software rendering path for both Home and
+Idle, with aligned poses, settled focus and local fonts.
+The comparison requires exact pixel agreement outside the effect envelope and
+across the full frame for Static and Reduced Motion. Keep the captures and
+benchmark output private. For unsigned comparisons, restage the baseline without the Illusion flag. Before any physical test, confirm the existing
+signed v1.15.1 restore artifact and immediate v1.15.0 rollback as described in
+the [hardware runbook](HARDWARE.md). Signing and installation require separate
+authorization.
+
+### Encoded and modeled resource costs
+
+| Measurement | v1.15.1 baseline | Unsigned Illusion |
+| --- | ---: | ---: |
+| Continuous halo texture | 384 × 384, 30,862 bytes | 334 × 334, 33,405 bytes |
+| Exact unsigned payload | 162 files, 17,822,338 bytes | 164 files, 17,858,684 bytes |
+| Crimson Moon Static estimate | 8,294,400 B | 8,294,400 B |
+| Crimson Moon Light and Full with one event, including fallback | 8,893,440 B | 9,339,664 B |
+| Maximum scene preparation estimate | 30,078,300 B | 30,300,976 B |
+
+The candidate adds 36,346 encoded payload bytes (35.49 KiB) and up to
+446,224 decoded RGBA bytes (0.426 MiB) including both halo URLs. The
+continuous texture itself is 143,600 decoded bytes smaller. Crimson Moon
+reaches 8.91 MiB in moving profiles. Eclipse remains the active maximum at
+14.68 MiB Light and 20.56 MiB Full. The modeled 28.90 MiB transition maximum
+is Eclipse Full to Crimson Moon with the incoming veil and wallpaper.
+The estimate counts coexisting outgoing and fallback textures. It omits
+shared UI, decode buffers, browser retention and GPU and compositor surfaces.
+
+The new widget URLs are
+`assets/eternal/crimson_moon/illusion-veil.png` and `kagami-illusion.js`.
+The only modified members are `index.html`, `scene.js` and
+`eternal-effects.js`. The only placement change is the crop registered
+within the existing continuous halo box with the bounded translation
+described above. The signature-event URL and its placement are preserved.
+
+### Host compile measurement
+
+Seven warm-cache release runs per workload, following one warmup, on
+Linux x86-64 with Rust 1.97.1 and an Intel Core i7-8750H. Wall time includes
+process startup, local reads, PNG encoding, and writes to new bundle
+directories. At this sample count p95 is the slowest trial.
+
+| Workload | Median | p95 |
+| --- | ---: | ---: |
+| Forge byte-preserving halo crop | 25.60 ms | 26.57 ms |
+| Illusion halo and haze | 67.51 ms | 68.87 ms |
+
+The normal widget reuses prebuilt artwork and incurs no new bake. The
+Forge crop is the existing host-processing comparison. Repeated Illusion
+runs and two separate output directories produced identical PNG and
+manifest bytes. Byte identity has been verified on this architecture.
+
+### Desktop timing
+
+Headless Chrome 158.0.8127.88 ran steady Home with real clocks and mocked
+Tizen APIs. Both stages recorded three 3-second windows per Static, Light
+and Full profile at both viewport sizes. Across 6,515 callback intervals,
+p95 was 16.7–16.8 ms for every window. The largest paired p95 increase was
+0.1 ms. The maximum interval was 16.8 ms and no interval exceeded 25 ms.
+The same timing gates passed before and after the final crop-position guard.
+
+These are browser callback measurements. Visible presents, input latency,
+device memory and sustained Tizen pacing remain physical A/B measurements.
+
+### Desktop visual and lifecycle review
+
+The final 16 Home and Idle pairs included Light, Full, Static and Reduced
+Motion at 1080p and 720p. Static and Reduced Motion were pixel-identical
+across all eight pairs. In the eight moving pairs, all differences were
+inside the halo envelope. At peak the diff covered 58,155 pixels at 1080p
+and 25,827–25,839 pixels at 720p. The largest channel deltas were 29/255
+and 28/255, respectively. The dock, focus treatment and caption pixels
+were unchanged outside the effect. Captures use settled focus and software
+rendering to reproduce subpixel antialiasing at 720p.
+
+The paired review showed a softer, wider glow and less halo drift. The
+moon texture and caption legibility were retained. No crop seam or obvious
+banding was visible in the reviewed Home and Idle frames. The browser
+checks measured the veil’s registered box, endpoint transforms and
+opacity, and exercised the signature event, repeated theme switches,
+Reduced Motion, first-press Idle wake, visibility, intro, exit and YouTube
+handoff. A missing, wrong-sized or late veil used the original halo. A
+delayed completion after switching themes left the new scene intact.
+
+The unsigned candidate is ready for the next controlled review step.
+Physical A/B requires approval to sign and install the exact reviewed
+payload, an available verified restore widget, and the matched camera
+samples and 45-minute lifecycle run in the hardware runbook.
+
+### Regression results
+
+The locked offline Rust suite passed 16 tests, including the existing
+Forge and Atlas round trips. Formatting and Clippy passed. The Python
+staging, publication and hardware-summary suites passed 14 tests. The
+Eternal asset regeneration check passed against the matching artwork
+snapshot, and ES5 parsing passed for the default and candidate stages.
+The full launcher suite passed with both stages. All 24 layouts passed
+at 1080p and 720p. The exact unsigned allowlist, widget configuration,
+CSP, staged file types and generated text privacy checks passed.

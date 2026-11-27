@@ -1,9 +1,9 @@
-# KAGAMI v0.3.1 · Hardware Validation
+# KAGAMI v0.4 · Illusion
 
-The unreleased foundation adds a [measured baseline](BASELINE.md) and an
-[implementation specification for Illusion](ILLUSION.md).
+The [measured v1.15.1 baseline](BASELINE.md) and the
+[Illusion contract and desktop results](ILLUSION.md) cover the first Crimson Moon slice.
 
-KAGAMI audits TSUKUYOMI artwork and compiles opt-in effect crops on the development machine. Observatory reads the checkout's `app/` and `themes/` trees. Forge writes separate effect and atlas bundles for experimental staging. The default Tizen widget build uses the Python pipeline.
+KAGAMI audits TSUKUYOMI artwork and compiles opt-in effect crops on the development machine. Observatory reads the checkout's `app/` and `themes/` trees. Forge writes separate crop and atlas bundles. Illusion bakes lighting and haze for an opt-in unsigned stage. The default Tizen widget build uses the Python pipeline.
 
 ## Run from the repository root
 
@@ -49,6 +49,29 @@ python -B deploy.py --stage-only "$forge_dir/stage" --kagami-pilot "$forge_dir/b
 
 Use a Python environment with Pillow for the experimental stage. `--out-dir` names a new directory beneath an existing parent. A dry run checks the same inputs and budgets and emits the proposed manifest, including source and output PNG hashes, without writing. Forge accepts statically decoded 8-bit RGBA PNGs referenced by enabled Eternal Cycle effects. The Crimson Moon staging adapter uses schema 1. Eclipse hair uses a separate uniform-frame schema and build flag. See the [Eclipse atlas instructions](ATLAS.md). See the [Forge contract, results, and test commands](FORGE.md).
 
+## Bake and stage Crimson Moon Illusion
+
+Use a matching asset-bearing checkout and the existing locked Rust and Python
+dependencies. In the example, `KAGAMI_ROOT` selects the checkout for Rust and
+`TSUKUYOMI_ART_ROOT` selects the matching artwork for deployment.
+
+```sh
+cargo build --offline --release --locked --manifest-path tools/kagami/Cargo.toml
+kagami=tools/kagami/target/release/kagami
+work="$(mktemp -d)"
+"$kagami" illusion --out-dir "$work/bundle" --json
+"$kagami" illusion --verify "$work/bundle"
+python -B deploy.py --stage-only "$work/baseline"
+python -B deploy.py --stage-only "$work/candidate" --kagami-illusion "$work/bundle"
+node tests/check-es5.cjs "$work/candidate"
+```
+
+Add `--dry-run` to check the bake with zero writes. `--verify` re-bakes the
+pinned matte and checks both bundle members against it. The baseline command
+stages the normal v1.15.1 payload. Repeating it into a fresh directory gives
+the baseline for rollback comparisons. The Illusion flag is accepted only
+with `--stage-only`. [Bundle fields, QA and physical approval gates](ILLUSION.md)
+
 ## What the audit reports contain
 
 - Inventory includes successfully read files under both trees, SHA-256, on-disk size, and decoded PNG/JPEG dimensions and RGBA estimates. Exact duplicate groups can include intentional source and generated copies.
@@ -62,7 +85,7 @@ File dimensions, hashes, and alpha occupancy come from the checkout. Decoded byt
 
 - `src/assets.rs` walks up to 50,000 entries without following symlinks, caps files at 64 MiB, and bounds image decode to 8,192 px per axis and 32 Mi-pixels. Observatory reads up to 4 MiB per metadata file and retains up to 32 MiB of metadata. Decoder allocation limits apply where supported. PNG and JPEG are decoded sequentially, with no image buffer retained after inspection.
 - `src/project.rs` reads the existing TSUKUYOMI manifests and generated JSON assignments. A small set of documented rules accounts for dynamically assembled paths and legacy scene modes.
-- `src/lib.rs` combines inventory, checks and cost models. `src/main.rs` handles arguments and presentation. `src/forge.rs` compiles explicit registry effects and emits the crop contract. `pilot.py` adapts that contract to a staged Crimson Moon build.
+- `src/lib.rs` combines inventory, checks and cost models. `src/main.rs` handles arguments and presentation. `src/forge.rs` compiles explicit registry effects and emits the crop contract. `src/illusion.rs` uses Forge’s PNG encoder and bundle writer. `illusion.py` validates the Illusion manifest and applies the opt-in stage.
 
 ```sh
 cargo fmt --manifest-path tools/kagami/Cargo.toml -- --check

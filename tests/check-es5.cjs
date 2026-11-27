@@ -3,14 +3,15 @@ const path = require('node:path');
 const acorn = require('acorn');
 
 const root = path.resolve(__dirname, '..');
-const names = fs.readdirSync(path.join(root, 'app')).filter(name => name.endsWith('.js'));
-const files = names.sort().map(name => path.join('app', name));
-files.push(path.join('tools', 'kagami', 'inspector-sample.js'));
+const appDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'app');
+const names = fs.readdirSync(appDir).filter(name => name.endsWith('.js'));
+const files = names.sort().map(name => path.join(appDir, name));
+files.push(path.join(root, 'tools', 'kagami', 'inspector-sample.js'));
 for (const name of files) {
     try {
-        acorn.parse(fs.readFileSync(path.join(root, name), 'utf8'), { ecmaVersion: 5 });
+        acorn.parse(fs.readFileSync(name, 'utf8'), { ecmaVersion: 5 });
     } catch (error) {
-        console.error(name + ' failed ES5 parsing at ' + error.loc?.line + ':' + error.loc?.column);
+        console.error(path.basename(name) + ' failed ES5 parsing at ' + error.loc?.line + ':' + error.loc?.column);
         process.exitCode = 1;
     }
 }

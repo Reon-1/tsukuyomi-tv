@@ -275,8 +275,10 @@ fn scan_alpha<T: Copy + Default + PartialEq, const CHANNELS: usize>(
     }
 }
 
-fn validate_png_chunks(bytes: &[u8], for_crop: bool) -> Result<(), &'static str> {
-    let mut data = &bytes[8..];
+fn validate_png_chunks(bytes: &[u8], for_crop: bool, plain: bool) -> Result<(), &'static str> {
+    let mut data = bytes
+        .get(if plain { 33.. } else { 8.. })
+        .ok_or("truncated PNG header")?;
     while let (Some(length), Some(kind)) = (data.get(..4), data.get(4..8)) {
         let length = u32::from_be_bytes(length.try_into().expect("four-byte slice"));
         let Some(next) = (length as usize)
@@ -293,6 +295,8 @@ fn validate_png_chunks(bytes: &[u8], for_crop: bool) -> Result<(), &'static str>
                 return Err("Forge requires PNG without color or orientation metadata");
             }
             b"IEND" if data == b"\0\0\0\0IEND\xaeB\x60\x82" => return Ok(()),
+            b"IDAT" => data = next,
+            _ if plain => return Err("expected a PNG without ancillary chunks"),
             _ => data = next,
         }
     }
@@ -344,18 +348,37 @@ pub(crate) fn decode(
     format: ImageFormat,
     for_crop: bool,
 ) -> Result<image::DynamicImage, String> {
+    decode_limited(bytes, format, for_crop, false, MAX_EDGE, 256 * 1024 * 1024)
+}
+
+pub(crate) fn decode_plain_png(
+    bytes: &[u8],
+    edge: u32,
+    alloc: u64,
+) -> Result<image::DynamicImage, String> {
+    decode_limited(bytes, ImageFormat::Png, true, true, edge, alloc)
+}
+
+fn decode_limited(
+    bytes: &[u8],
+    format: ImageFormat,
+    for_crop: bool,
+    plain: bool,
+    edge: u32,
+    alloc: u64,
+) -> Result<image::DynamicImage, String> {
     if image::guess_format(bytes).ok() != Some(format) {
         return Err(format!("content does not match {format:?} extension"));
     }
     if format == ImageFormat::Png {
-        validate_png_chunks(bytes, for_crop).map_err(str::to_owned)?;
+        validate_png_chunks(bytes, for_crop, plain).map_err(str::to_owned)?;
     } else if !bytes.ends_with(b"\xff\xd9") {
         return Err("JPEG lacks a terminal EOI marker".to_owned());
     }
     let mut limits = Limits::default();
-    limits.max_image_width = Some(MAX_EDGE);
-    limits.max_image_height = Some(MAX_EDGE);
-    limits.max_alloc = Some(256 * 1024 * 1024);
+    limits.max_image_width = Some(edge);
+    limits.max_image_height = Some(edge);
+    limits.max_alloc = Some(alloc);
     let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
     reader.limits(limits);
     let decoder = reader.into_decoder().map_err(|e| e.to_string())?;

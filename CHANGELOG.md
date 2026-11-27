@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased · KAGAMI v0.4 Illusion
+
+- Added a deterministic Rust bake for the Crimson Moon halo and haze, a
+  verified Illusion scene bundle, and unsigned staging with the existing
+  scene deadline and fallback.
+- Added paired Home and Idle capture tests, desktop callback timing and
+  local bake comparisons. Kept the v1.15.1 release and default stage intact.
+
 ## Unreleased · KAGAMI Illusion foundation
 
 - Added explicit private workspace paths, read-only artwork verification,

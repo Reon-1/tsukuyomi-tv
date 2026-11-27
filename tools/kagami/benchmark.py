@@ -1,4 +1,4 @@
-"""Measure the release Observatory and both Forge compilers on a local snapshot."""
+"""Measure release KAGAMI workloads on a local snapshot."""
 
 import argparse
 import hashlib
@@ -21,9 +21,10 @@ TASKS = {
 }
 
 
-def run(binary, root, output, samples):
+def run(binary, root, output, samples, illusion=False):
     summary = {}
-    for name, args in TASKS.items():
+    tasks = {"forge": TASKS["forge"], "illusion": ["illusion", "--json"]} if illusion else TASKS
+    for name, args in tasks.items():
         durations = []
         for trial in range(samples + 1):
             with tempfile.TemporaryDirectory(dir=output) as trial_dir:
@@ -49,6 +50,9 @@ def run(binary, root, output, samples):
         (output / f"{name}.json").write_bytes(reference)
         summary[name] = numbers(durations)
 
+    if illusion:
+        return summary
+
     report = json.loads((output / "observatory.json").read_bytes())
     paths = {f"app/{name}" for name in deploy.ASSETS}
     payload = [report["assets"][name] for name in sorted(paths)]
@@ -72,6 +76,8 @@ def main():
     parser.add_argument("--output-dir", type=Path,
                         default=os.environ.get("KAGAMI_OUTPUT_DIR") or deploy.ROOT / ".local/kagami")
     parser.add_argument("--samples", type=int, default=7)
+    parser.add_argument("--illusion", action="store_true",
+                        help="Compare Forge halo cropping and Illusion glow/haze baking")
     args = parser.parse_args()
     if not 1 <= args.samples <= 30:
         parser.error("--samples must be between 1 and 30")
@@ -84,7 +90,7 @@ def main():
             raise ValueError("benchmark output overlaps source trees")
         parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         output = Path(tempfile.mkdtemp(prefix="benchmark-", dir=parent))
-        summary = run(binary, root, output, args.samples)
+        summary = run(binary, root, output, args.samples, args.illusion)
         (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         sys.exit("Benchmark stopped. Check the release binary, matching artwork and output root privately.")
