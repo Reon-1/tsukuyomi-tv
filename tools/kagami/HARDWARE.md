@@ -2,6 +2,23 @@
 
 ## Evidence recorded
 
+The installed baseline is now v1.15.1 R03. Verify that unsigned staging
+and read-only archive checks use matching artwork and widget versions.
+Set `KAGAMI_ARTIFACT_ROOT` or pass `--artifact-root` to the directory containing
+the documented release subdirectories. The default is `.tools/` in the
+public checkout. The following checks only the existing v1.15.1 release and
+v1.15.0 rollback.
+
+```sh
+python -B -m tools.kagami.hardware verify --release
+```
+
+Use the installed R03 app for a detached baseline recording. At native TV
+resolution, collect cold and warm startup, focus response, settled scene
+switch, first Idle wake and visible animation holds using the camera
+procedure below. Use a separate CSV for each release baseline. The historical
+Forge/Atlas candidates below belong to the v1.14.0 comparison only.
+
 SDB reported one matching Samsung TV online. This is a connectivity check. The installed app was left in place. No panel recording, physical remote timing, or usable on-device Inspector trace was available in this session, so physical startup, input, transitions, frame pacing, sustained operation, and decoded texture residency have no measured values.
 
 The local verifier checked the stable payload byte for byte against `app/`, both pilot payload deltas, and all 11 signed files against their recorded hashes and signatures. The immediate rollback is part of the eight archived releases. The stable v1.14.0 widget is the restore target for the comparisons. [Stable and rollback inventory](../../docs/PROJECT_STATE.md#signed-artifacts)
@@ -50,7 +67,7 @@ Store a private CSV with this header. Trial numbers identify matched stable/pilo
 trial,build,scene,motion,viewport,metric,fps,start_frame,end_frame
 ```
 
-Accepted values for `build` are `stable`, `forge`, and `atlas`. Use `crimson_moon` or `eclipse` for `scene`, `light`, `full`, `static`, or `reduced` for `motion`, and `1920x1080` or `1280x720` for `viewport`. Metrics are `cold_start`, `warm_start`, `input`, `transition_in`, `transition_out`, and `visible_hold`. A sample is `(end_frame - start_frame) × 1000 / fps` ms. The reducer reports counts, median and nearest-rank p95, grouped by scene, motion, viewport, metric and capture rate. It reports paired deltas only for matched trials. At ten observations, p95 is the maximum, so retain the individual samples for follow-up.
+Accepted values for `build` are `stable`, `forge`, and `atlas`. Use `crimson_moon` or `eclipse` for `scene`, `light`, `full`, `static`, or `reduced` for `motion`, and `1920x1080` or `1280x720` for `viewport`. Metrics are `cold_start`, `warm_start`, `input`, `idle_wake`, `transition_in`, `transition_out`, and `visible_hold`. A sample is `(end_frame - start_frame) × 1000 / fps` ms. The reducer reports counts, median and nearest-rank p95, grouped by scene, motion, viewport, metric and capture rate. It reports paired deltas only for matched trials. At ten observations, p95 is the maximum, so retain the individual samples for follow-up.
 
 ```sh
 python -B -m tools.kagami.hardware summarize /path/to/private-samples.csv

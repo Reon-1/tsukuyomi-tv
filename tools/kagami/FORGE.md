@@ -2,6 +2,11 @@
 
 Forge crops one enabled Eternal Cycle PNG per command. It reuses Observatory's bounded image decode, exact nonzero-alpha bounds, hashing, registry validation, and Light/Full scene estimates. The compile path reads the selected scene's generated metadata and textures. It checks the generated allowlist, enforces the 2,048 px device ceiling and applies the configured active-scene budget. It rejects empty textures, images without a removable border, and PNG color or orientation metadata that would need to be preserved by a future encoder.
 
+Forge calculates scene cost from fully decoded input dimensions and the
+compiled raster's known dimensions. Alpha occupancy is needed only for the
+crop. The byte-preserving crop and schema 1 output are covered by the
+[foundation baseline](BASELINE.md).
+
 ## Asset contract and staged rendering
 
 - Schema 1 identifies the widget-relative source path, theme, and effect roles. The original canvas and output raster each carry dimensions, encoded byte length, and SHA-256. `alpha_bounds` and `stored_rect` are `[x, y, width, height]` in original texels. The stored rect includes up to two original zero-alpha texels per side, clipped at the original edges. The `preserve-canvas` placement mode keeps the original logical box and normalized center anchor `[0.5, 0.5]`.

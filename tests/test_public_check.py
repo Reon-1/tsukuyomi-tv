@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import deploy
 
 SPEC = spec_from_file_location("public_tree", Path(__file__).parents[1] / "tools/check-public-tree.py")
 CHECK = module_from_spec(SPEC)
@@ -48,6 +50,8 @@ class PublicationRulesTests(unittest.TestCase):
             data = b"fixture"
             (source / name).write_bytes(data)
             inventory = {name: hashlib.sha256(data).hexdigest()}
+            self.assertEqual(IMPORT_ART.import_art(source, target, inventory, check=True), 0)
+            self.assertFalse((target / name).exists())
             with self.assertRaises(ValueError):
                 IMPORT_ART.import_art(source, target, {**inventory, "app/missing.png": "0" * 64})
             self.assertFalse((target / name).exists())
@@ -57,6 +61,28 @@ class PublicationRulesTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 IMPORT_ART.import_art(source, target, inventory)
             self.assertEqual((target / name).read_bytes(), b"keep me")
+
+    def test_external_stage_uses_only_allowlisted_matching_art(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public, private = root / "public", root / "private"
+            for checkout in (public, private):
+                (checkout / "app").mkdir(parents=True)
+            (public / "tools").mkdir()
+            for filename in ("config.xml", "index.html"):
+                (public / "app" / filename).write_bytes((deploy.ROOT / "app" / filename).read_bytes())
+            digest = hashlib.sha256(b"art").hexdigest()
+            (public / "tools/local-art.json").write_text(f'{{"app/a.png":"{digest}"}}')
+            (private / "app/a.png").write_bytes(b"art")
+            (private / "app/extra.png").write_bytes(b"extra")
+            with patch.multiple(deploy, ROOT=public, ASSETS=("a.png",)):
+                deploy.stage_app(root / "stage", artwork_root=private)
+                self.assertEqual([(root / "stage/a.png").read_bytes()], [b"art"])
+                self.assertFalse((root / "stage/extra.png").exists())
+                self.assertFalse((public / "app/a.png").exists())
+                (private / "app/a.png").write_bytes(b"edited")
+                with self.assertRaisesRegex(ValueError, "expected digest"):
+                    deploy.stage_app(root / "invalid", artwork_root=private)
 
     def test_private_data_rules_return_labels_only(self):
         sample = b"TARGET=" + b".".join([b"192", b"168", b"1", b"2"])

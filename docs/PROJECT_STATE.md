@@ -87,6 +87,11 @@ Physical caption readability and frame pacing remain open.
 
 ## KAGAMI hardware validation
 
+The foundation branch reverified the existing v1.15.1 archive and immediate
+v1.15.0 rollback locally. See the [foundation baseline](../tools/kagami/BASELINE.md)
+for host processing, texture estimates and desktop timing. Physical TV
+timing and memory remain open. [Illusion implementation specification](../tools/kagami/ILLUSION.md)
+
 The stable release, both experimental widgets and all eight documented
 rollback archives passed local verification. SDB reported the target online.
 The installed application was left in place. Physical startup, frame pacing,

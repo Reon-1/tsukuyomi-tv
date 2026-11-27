@@ -16,8 +16,10 @@ to reproduce the production inputs.
    branches from its `main`. Use only this source checkout for public pushes.
 2. Transfer reviewed source changes as patches or files when needed. Keep
    historical branches, tags, remotes and Git metadata in the private checkout.
-3. For production testing, import matching artwork into a disposable clone
-   or private workspace. Keep signing, target settings and output there.
+3. Use the existing private asset-bearing checkout or a verified snapshot for
+   full analysis and desktop tests. Pass its path explicitly. The public
+   deploy script can stage only the needed hashed artwork into a private
+   unsigned directory. Keep signing, target settings and output private.
 4. Run the public-source guard on the exact commit and the checks below.
    Review changed license notices, CI output and any intended attachments.
    Keep public CI limited to source checks and synthetic inputs.

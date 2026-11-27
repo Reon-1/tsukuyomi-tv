@@ -54,6 +54,10 @@ image dimensions, references, duplicate files, and estimated texture costs.
 Forge compiles optional experimental crops and frame atlases. The standard
 build uses the validated production assets. [Architecture](docs/ARCHITECTURE.md) · [KAGAMI](tools/kagami/README.md)
 
+The KAGAMI foundation branch adds private workspace setup, a reproducible
+performance baseline and the plan for a one-theme Illusion slice.
+[Baseline](tools/kagami/BASELINE.md) · [Illusion specification](tools/kagami/ILLUSION.md)
+
 ## Try the Blue Hour desktop demo
 
 From a checkout with Python and Pillow installed, stage the offline demo in a

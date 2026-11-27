@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import statistics
@@ -27,13 +28,22 @@ PILOTS = (
      {"scene.js"}),
 )
 COLUMNS = ("trial", "build", "scene", "motion", "viewport", "metric", "fps", "start_frame", "end_frame")
-METRICS = {"cold_start", "warm_start", "input", "transition_in", "transition_out", "visible_hold"}
+METRICS = {"cold_start", "warm_start", "input", "idle_wake", "transition_in",
+           "transition_out", "visible_hold"}
+RELEASES = {
+    "release": ("release-tsukuyomi-1.15.1",
+                "bf5698d2207daa232f59080c16d13fbd65c85f0c5529ef55d7a3a5a6e2b21fdd"),
+    "rollback": ("release-tsukuyomi-1.15.0",
+                 "0a568a97f38c7a75d16f85f566c2bbc8739481b88da26058d9c225f2db320434"),
+}
 
 
-def checked_path(relative, expected):
+def checked_path(relative, expected, root):
     if not re.fullmatch(r"\.tools/[a-z0-9][a-z0-9._-]*/[a-zA-Z0-9_-]+\.wgt", relative):
         raise ValueError("invalid documented artifact path")
-    path = deploy.ROOT / relative
+    path = root / relative.removeprefix(".tools/")
+    if path.resolve() != path or not path.is_file() or path.stat().st_size > 64 * 1024 * 1024:
+        raise ValueError("invalid local widget")
     with path.open("rb") as handle:
         digest = hashlib.file_digest(handle, "sha256").hexdigest()
     if digest != expected:
@@ -41,7 +51,20 @@ def checked_path(relative, expected):
     return path, digest
 
 
-def verify():
+def verify_release(root):
+    checked = {}
+    for label, (directory, expected) in RELEASES.items():
+        path, digest = checked_path(f".tools/{directory}/TSUKUYOMI.wgt", expected, root)
+        if label == "release":
+            deploy.validate_widget(path)
+        else:
+            deploy.validate_stable_widget(path)
+        checked[label] = {"sha256": digest, "bytes": path.stat().st_size}
+    return checked
+
+
+def verify(root=None):
+    root = root or (deploy.ROOT / ".tools").resolve()
     state = (deploy.ROOT / "docs/PROJECT_STATE.md").read_text(encoding="utf-8")
     releases = re.findall(r"^\| (Current v1\.14\.0[^|]*|Immediate rollback[^|]*|Original v1\.13\.0[^|]*|v1\.[^|]*) \| "
                           r"`([^ `]+\.wgt)` \| `([a-f0-9]{64})` \|$", state, re.MULTILINE)
@@ -49,12 +72,12 @@ def verify():
             or not any(label.startswith("Immediate rollback") for label, _, _ in releases)):
         raise ValueError("signed release inventory missing")
     checked = {}
-    baseline_path, baseline_digest = checked_path(*releases[0][1:])
+    baseline_path, baseline_digest = checked_path(*releases[0][1:], root)
     assets = deploy.validate_stable_widget(baseline_path)
     with ZipFile(baseline_path) as baseline:
         checked["stable"] = {"sha256": baseline_digest, "bytes": baseline_path.stat().st_size}
         for label, relative, expected, extra, changed in PILOTS:
-            path, digest = checked_path(relative, expected)
+            path, digest = checked_path(relative, expected, root)
             deploy.validate_widget(path, assets + (extra,), deploy.STABLE_VERSION)
             with ZipFile(path) as candidate:
                 if {name for name in assets if candidate.read(name) != baseline.read(name)} != changed:
@@ -62,7 +85,7 @@ def verify():
             checked[label] = {"sha256": digest, "bytes": path.stat().st_size}
     checked["rollbacks"] = []
     for _, relative, expected in releases[1:]:
-        path, digest = checked_path(relative, expected)
+        path, digest = checked_path(relative, expected, root)
         # Verify the documented immutable digest before opening an older archive
         # with a version-specific allowlist. The author must cover every member.
         with ZipFile(path) as archive:
@@ -91,6 +114,8 @@ def summarize(handle):
         raise ValueError("unexpected CSV columns")
     groups = defaultdict(dict)
     for line, row in enumerate(rows, 2):
+        if line > 100_001:
+            raise ValueError("too many physical samples")
         try:
             if set(row) != set(COLUMNS) or any(value is None for value in row.values()):
                 raise ValueError
@@ -135,13 +160,19 @@ def summarize(handle):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("verify")
+    verify_parser = commands.add_parser("verify")
+    verify_parser.add_argument("--artifact-root", type=Path,
+                               default=os.environ.get("KAGAMI_ARTIFACT_ROOT") or deploy.ROOT / ".tools",
+                               help="Directory containing the documented widget subdirectories")
+    verify_parser.add_argument("--release", action="store_true",
+                               help="Verify v1.15.1 and the immediate v1.15.0 rollback")
     reduce = commands.add_parser("summarize")
     reduce.add_argument("csv", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "verify":
-            result = verify()
+            root = args.artifact_root.resolve(strict=True)
+            result = verify_release(root) if args.release else verify(root)
         else:
             with args.csv.open(encoding="utf-8", newline="") as handle:
                 result = summarize(handle)

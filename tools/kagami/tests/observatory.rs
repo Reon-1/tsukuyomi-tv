@@ -36,6 +36,13 @@ impl Drop for Fixture {
     }
 }
 
+fn artwork_root() -> PathBuf {
+    std::env::var_os("KAGAMI_ROOT")
+        .filter(|path| !path.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+}
+
 #[test]
 fn image_metadata_duplicates_and_transparent_bounds() {
     let fixture = Fixture::new();
@@ -85,6 +92,32 @@ fn image_metadata_duplicates_and_transparent_bounds() {
         report.duplicates[0].paths,
         ["app/assets/a.png", "themes/copy.png"]
     );
+}
+
+#[test]
+fn preserves_low_nonzero_alpha_and_rejects_oversized_metadata() {
+    let fixture = Fixture::new();
+    let mut pixels = image::ImageBuffer::<image::Rgba<u16>, _>::new(4, 4);
+    pixels.put_pixel(2, 1, Rgba([0, 0, 0, 1]));
+    pixels.save(fixture.0.join("app/assets/alpha.png")).unwrap();
+    fs::File::create(fixture.0.join("app/oversized.js"))
+        .unwrap()
+        .set_len(4 * 1024 * 1024 + 1)
+        .unwrap();
+    let report = inspect(&fixture.0, Budgets::default()).unwrap();
+    let alpha = report.assets["app/assets/alpha.png"]
+        .image
+        .as_ref()
+        .unwrap()
+        .alpha
+        .as_ref()
+        .unwrap();
+    assert_eq!(alpha.bounds, Some([2, 1, 1, 1]));
+    assert_eq!(alpha.nonzero_pixels, 1);
+    assert!(report
+        .issues
+        .iter()
+        .any(|issue| issue.path == "app/oversized.js" && issue.code == "read_failed"));
 }
 
 #[test]
@@ -138,7 +171,7 @@ fn inventory_does_not_follow_symlinks() {
 
 #[test]
 fn actual_repository_has_all_themes_and_expected_scene_costs() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let root = artwork_root();
     let report = inspect(&root, Budgets::default()).unwrap();
     assert_eq!(report.errors(), 0, "{:?}", report.issues);
     assert_eq!(report.themes.len(), 24);
@@ -215,7 +248,7 @@ fn cli_json_is_deterministic_and_read_only() {
 
 #[test]
 fn forge_pilot_is_deterministic_and_reconstructs_visible_rgba() {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let repo = artwork_root();
     let target = "assets/eternal/crimson_moon/moon_halo.png";
     let original_path = repo.join("app").join(target);
     let original_bytes = fs::read(&original_path).unwrap();
@@ -312,7 +345,7 @@ fn forge_rejects_paths_without_an_enabled_effect_reference() {
 
 #[test]
 fn eclipse_atlas_round_trips_every_frame_with_isolation() {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let repo = artwork_root();
     let original_path = repo.join("app").join(kagami::forge::ECLIPSE_HAIR);
     let original = image::open(&original_path).unwrap().into_rgba8();
     let fixture = Fixture::new();
@@ -364,7 +397,7 @@ fn eclipse_atlas_round_trips_every_frame_with_isolation() {
 
 #[test]
 fn eclipse_atlas_rejects_one_nonconforming_frame() {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let repo = artwork_root();
     let fixture = Fixture::new();
     fs::copy(
         repo.join("app/scene-art.js"),

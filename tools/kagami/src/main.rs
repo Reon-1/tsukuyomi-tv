@@ -13,7 +13,7 @@ Usage: kagami <scan|analyze|validate|compile> [--root PATH] [--json] [--max-text
   validate  Check images, references, registries and budgets. Exit 1 on validation errors
   compile   Crop an Eternal Cycle PNG or the Eclipse hair atlas
             kagami compile --asset APP_PATH --out-dir NEW_DIR [--dry-run] [--root PATH] [--json]
-  --root    Repository root. Defaults to the nearest ancestor containing app/ and themes/
+  --root    Repository root, or KAGAMI_ROOT. Defaults to the nearest ancestor with app/ and themes/
   --json    Write the full versioned report to stdout
   --max-texture-edge  Maximum runtime image width or height (default: 2048)
   --max-scene-mib     Maximum Light or Full active scene estimate, in whole MiB (default: 21)";
@@ -96,7 +96,11 @@ fn options(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<
             _ => return Err(format!("unknown option {flag}")),
         }
     }
-    let root = if let Some(root) = root {
+    let root = if let Some(root) = root.or_else(|| {
+        std::env::var_os("KAGAMI_ROOT")
+            .filter(|p| !p.is_empty())
+            .map(PathBuf::from)
+    }) {
         root
     } else {
         std::env::current_dir()
@@ -320,25 +324,25 @@ fn run() -> Result<ExitCode, String> {
         println!("{USAGE}");
         return Ok(ExitCode::SUCCESS);
     };
-    if let Some((asset, out_dir, dry_run)) = options.compile.clone() {
+    if let Some((asset, out_dir, dry_run)) = &options.compile {
+        let dry_run = *dry_run;
         if asset == forge::ECLIPSE_HAIR {
-            let manifest = forge::compile_atlas(&options.root, &out_dir, dry_run, options.budgets)?;
+            let manifest = forge::compile_atlas(&options.root, out_dir, dry_run, options.budgets)?;
             compile_result(
                 &options,
-                &asset,
-                &out_dir,
+                asset,
+                out_dir,
                 dry_run,
                 &manifest,
                 (&manifest.original, &manifest.output),
                 manifest.rgba_bytes_saved,
             )?;
         } else {
-            let manifest =
-                forge::compile(&options.root, &asset, &out_dir, dry_run, options.budgets)?;
+            let manifest = forge::compile(&options.root, asset, out_dir, dry_run, options.budgets)?;
             compile_result(
                 &options,
-                &asset,
-                &out_dir,
+                asset,
+                out_dir,
                 dry_run,
                 &manifest,
                 (&manifest.original, &manifest.output),

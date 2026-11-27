@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased · KAGAMI Illusion foundation
+
+- Added explicit private workspace paths, read-only artwork verification,
+  direct allowlisted staging, and current release and rollback verification.
+- Bounded Observatory inventory and retained metadata. Removed redundant
+  Forge raster processing while preserving bundle and report formats.
+- Added repeatable host and desktop timing and specified the Crimson Moon
+  Illusion slice. The v1.15.1 widget source is unchanged.
+
 ## v1.15.1 · Shinobi Horizons R03
 
 - Replaced eight Shinobi Horizons paintings and thumbnails and updated 140

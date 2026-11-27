@@ -41,6 +41,10 @@ The signed archive itself is 11.45 MiB. Decoded totals count each distinct file 
 | The Silent Copy | 7.91 | 8.47 | 8.47 | Wisp crop potential is 0.168 MiB. |
 | Violet Sovereign | 7.91 | 8.75 | 8.75 | Most savings would come from motion tuning if physical traces justify it. Lightning border offers 0.021 MiB. |
 
+The [foundation baseline](BASELINE.md) repeats this audit on the verified
+24-theme R03 snapshot and separates allowlisted payload bytes from the
+broader inventory.
+
 ## Ranked opportunities
 
 | Priority | Opportunity | Impact and evidence | Complexity |

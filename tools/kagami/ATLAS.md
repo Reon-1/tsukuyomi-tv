@@ -2,6 +2,10 @@
 
 Forge now compiles Eclipse hair as a schema 2 uniform wind atlas. It keeps row-major frame order, the 8×6 grid, the 3,260 ms period and the original 246×293 stage box. It derives exact alpha bounds per frame and requires all frames to agree. Each packed cell retains two original transparent texels on every side. A blank frame, differing bounds or alpha inside an isolation gutter fails compilation. Crimson Moon continues to use schema 1.
 
+The foundation releases the original encoded and decoded buffers as soon
+as their pixels and digest have been consumed. See the [same-input timing
+and identical-output comparison](BASELINE.md).
+
 ## Contract and results
 
 Schema 2 records the source path, original and packed dimensions and hashes, frame grid and count, period, source cell size, shared alpha bounds and stored rectangle, and original stage box. Rectangles are `[x,y,width,height]`. Each packed frame is placed at the original top-left stage anchor plus the stored offset scaled by the original stage box divided by the original cell size. The packed stride uses the same scale. The existing frame scheduler still determines the ordinal.

@@ -32,6 +32,13 @@ the import. Keep the imported files out of Git and public widget packages.
 python -B tools/import-local-art.py "$asset_checkout"
 ```
 
+Use `--check` to verify all source files without copying. The optional
+`TSUKUYOMI_ART_ROOT` sets the default source. Import only into a disposable
+working copy when an in-place generator needs the full inputs. For production
+staging from the clean public checkout, pass `--artwork-root "$asset_checkout"`.
+Staging reads missing allowlisted images by hash and copies them directly to
+the unsigned output directory.
+
 The inventory covers 579 exact v1.15.1 artwork files and derivatives, including the Smart Hub
 icon required for a compatible update. Owners with different art must review
 registration, rendering and rights before creating a separate build. The ES5
@@ -60,6 +67,9 @@ npm --prefix tests test -- --scene-layouts
 ```
 
 For an existing Chrome or Chromium, export `CHROME` as its executable path.
+Set `TSUKUYOMI_TEST_ROOT` for the full desktop suite and `KAGAMI_ROOT` for the
+Rust artwork tests to the matching private checkout or verified snapshot.
+The asset generator check runs inside that snapshot.
 Playwright may need OS libraries on a new host. The asset check verifies
 the generated Eternal outputs from an asset-bearing checkout. The signed
 artifact verifier requires the maintainer’s ignored historical files.
@@ -70,7 +80,9 @@ Copy `.env.example` to ignored `.env`, fill in values privately, and load it
 from a trusted local shell. Configure the SDK root and a signing profile
 created for your own authorized Samsung TV. The repo-local SDK fallback is
 `.tools/tizen-studio`. Obtain the SDK and certificate components from Samsung
-or Tizen and install OpenSSL for signature checks.
+or Tizen and install OpenSSL for signature checks. `--sdb` or
+`TSUKUYOMI_SDB` can select a separate SDB executable. Use `--build-dir` or
+`TSUKUYOMI_BUILD_DIR` to place signed builds in a private output directory.
 
 ```sh
 . ./.env

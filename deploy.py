@@ -244,20 +244,34 @@ def run(command, *, success=None):
         raise ValueError(f"Tizen SDK did not confirm {command[1]} (exit {result.returncode}).")
 
 
-def stage_app(destination, kagami_pilot=None, kagami_atlas=None):
+def stage_app(destination, kagami_pilot=None, kagami_atlas=None, *, artwork_root=None):
     """Copy the production allowlist, then optionally apply the Forge overlay."""
+    from tools.local_art import local_art_path, verified_bytes
+
     validate_manifest((ROOT / "app" / "config.xml").read_bytes())
     validate_network_policy((ROOT / "app" / "index.html").read_bytes())
     if kagami_pilot and kagami_atlas:
         raise ValueError("Select one experimental overlay.")
-    if any(destination.resolve().is_relative_to(ROOT / folder) for folder in ("app", "themes", ".git")):
+    artwork_root = artwork_root.resolve(strict=True) if artwork_root is not None else None
+    roots = (ROOT,) if artwork_root is None else (ROOT, artwork_root)
+    if any(destination.resolve().is_relative_to(root / folder)
+           for root in roots for folder in ("app", "themes", ".git")):
         raise ValueError("Stage outside app/, themes/ and .git/.")
+    art = (json.loads((ROOT / "tools" / "local-art.json").read_text(encoding="utf-8"))
+           if artwork_root is not None else {})
     destination.mkdir(mode=0o700)
     for filename in ASSETS:
         source = ROOT / "app" / filename
+        path = destination / filename
+        expected = art.get(f"app/{filename}")
+        if source.resolve() == source and not source.exists() and expected is not None:
+            name = f"app/{filename}"
+            data = verified_bytes(local_art_path(artwork_root, name), expected, name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            continue
         if source.resolve() != source or not source.is_file():
             raise ValueError("A production asset is missing or uses a symlink.")
-        path = destination / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, path)
     if kagami_pilot:
@@ -276,6 +290,13 @@ def main():
     parser.add_argument("--sdk", type=Path,
                         default=os.environ.get("TSUKUYOMI_TIZEN_SDK") or ROOT / ".tools" / "tizen-studio",
                         help="Tizen Studio root, or set TSUKUYOMI_TIZEN_SDK")
+    parser.add_argument("--sdb", type=Path, default=os.environ.get("TSUKUYOMI_SDB") or None,
+                        help="Explicit SDB executable for installation, or set TSUKUYOMI_SDB")
+    parser.add_argument("--build-dir", type=Path,
+                        default=os.environ.get("TSUKUYOMI_BUILD_DIR") or ROOT / ".tools",
+                        help="Local signed build output root, or set TSUKUYOMI_BUILD_DIR")
+    parser.add_argument("--artwork-root", type=Path, default=os.environ.get("TSUKUYOMI_ART_ROOT") or None,
+                        help="Matching external artwork for missing stage assets, or set TSUKUYOMI_ART_ROOT")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build-only", action="store_true", help="Build and check the signed widget")
     mode.add_argument("--install-widget", type=Path, help="Validate and install an already signed production widget")
@@ -298,7 +319,7 @@ def main():
     if install and not args.target:
         parser.error("provide a local TV target for install or launch")
     if args.stage_only:
-        stage_app(args.stage_only, args.kagami_pilot, args.kagami_atlas)
+        stage_app(args.stage_only, args.kagami_pilot, args.kagami_atlas, artwork_root=args.artwork_root)
         print(f"Staged unsigned widget: {args.stage_only.name}")
         return
 
@@ -315,12 +336,14 @@ def main():
         else:
             validate_widget(widget)
     else:
-        tools_dir = ROOT / ".tools"
-        tools_dir.mkdir(exist_ok=True)
+        tools_dir = args.build_dir.resolve()
+        if any(tools_dir.is_relative_to(ROOT / folder) for folder in ("app", "themes", ".git")):
+            raise ValueError("Build output must be outside app/, themes/ and .git/.")
+        tools_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         prefix = "kagami-forge-" if experimental else "remote-check-"
         work = Path(tempfile.mkdtemp(prefix=prefix, dir=tools_dir))
         source = work / "app"
-        assets = stage_app(source, args.kagami_pilot, args.kagami_atlas)
+        assets = stage_app(source, args.kagami_pilot, args.kagami_atlas, artwork_root=args.artwork_root)
 
         # This static app's packaged files are the staged source files. The
         # standalone SDK can sign them directly without an Eclipse web build.
@@ -331,11 +354,11 @@ def main():
         validate_widget(widgets[0], assets)
         widget = work / ("TSUKUYOMI-KAGAMI.wgt" if experimental else "TSUKUYOMI.wgt")
         widgets[0].rename(widget)
-        print(f"Signed widget passed local checks: {widget.relative_to(ROOT)}", flush=True)
+        print(f"Signed widget passed local checks: {widget.relative_to(tools_dir)} (under the selected build directory)", flush=True)
         return
 
-    sdb = sdk / "tools" / "sdb"
-    if not os.access(sdb, os.X_OK):
+    sdb = args.sdb.resolve() if args.sdb else sdk / "tools" / "sdb"
+    if args.sdb is None and not os.access(sdb, os.X_OK):
         sdb = ROOT / ".tools" / "sdb" / "data" / "tools" / "sdb"
     listing = subprocess.check_output([sdb, "devices"], text=True, timeout=10)
     if not any(line.split()[:3] == [args.target, "device", "UA50MU6100"] for line in listing.splitlines()):

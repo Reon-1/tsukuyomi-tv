@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 const MAX_FILE: u64 = 64 * 1024 * 1024;
 const MAX_EDGE: u32 = 8192;
 const MAX_PIXELS: u64 = 32 * 1024 * 1024;
+const MAX_ENTRIES: usize = 50_000;
 
 #[derive(Debug, Serialize)]
 pub struct Asset {
@@ -87,6 +88,7 @@ pub fn issue(
 pub fn files(root: &Path, issues: &mut Vec<Issue>) -> std::io::Result<BTreeMap<String, PathBuf>> {
     let mut files = BTreeMap::new();
     let mut dirs = vec![root.join("themes"), root.join("app")];
+    let mut entries = 0;
     while let Some(dir) = dirs.pop() {
         if !fs::symlink_metadata(&dir)?.is_dir() {
             return Err(std::io::Error::other(
@@ -94,6 +96,12 @@ pub fn files(root: &Path, issues: &mut Vec<Issue>) -> std::io::Result<BTreeMap<S
             ));
         }
         for entry in fs::read_dir(dir)? {
+            entries += 1;
+            if entries > MAX_ENTRIES {
+                return Err(std::io::Error::other(
+                    "asset inventory exceeds 50,000 entries",
+                ));
+            }
             let entry = entry?;
             let path = entry.path();
             let Some(key) = path.strip_prefix(root).ok().and_then(Path::to_str) else {
@@ -120,14 +128,18 @@ pub fn files(root: &Path, issues: &mut Vec<Issue>) -> std::io::Result<BTreeMap<S
 }
 
 pub fn read(path: &Path) -> std::io::Result<Vec<u8>> {
+    read_bounded(path, MAX_FILE)
+}
+
+pub(crate) fn read_bounded(path: &Path, limit: u64) -> std::io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    File::open(path)?
-        .take(MAX_FILE + 1)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX_FILE {
-        return Err(std::io::Error::other(
-            "file exceeds the 64 MiB inspection limit",
-        ));
+    let file = File::open(path)?;
+    if file.metadata()?.len() > limit
+        || file.take(limit + 1).read_to_end(&mut bytes)? as u64 > limit
+    {
+        return Err(std::io::Error::other(format!(
+            "file exceeds the {limit} byte inspection limit"
+        )));
     }
     Ok(bytes)
 }
@@ -213,25 +225,23 @@ pub(crate) fn alpha_and_atlases(
         .iter()
         .map(|a| vec![Bounds::default(); (a.grid[0] * a.grid[1]) as usize])
         .collect();
-    for y in 0..height {
-        for x in 0..width {
-            // Retain 16-bit alpha precision when checking for exactly zero.
-            let visible = match image {
-                image::DynamicImage::ImageRgba8(p) => p.get_pixel(x, y)[3] != 0,
-                image::DynamicImage::ImageRgba16(p) => p.get_pixel(x, y)[3] != 0,
-                image::DynamicImage::ImageLumaA8(p) => p.get_pixel(x, y)[1] != 0,
-                image::DynamicImage::ImageLumaA16(p) => p.get_pixel(x, y)[1] != 0,
-                _ => unreachable!("PNG alpha color type is covered"),
-            };
-            if visible {
-                bounds.mark(x, y);
-                for (atlas, cells) in atlases.iter().zip(&mut cell_bounds) {
-                    let [cw, ch] = atlas.cell;
-                    let index = (y / ch) * atlas.grid[0] + x / cw;
-                    cells[index as usize].mark(x % cw, y % ch);
-                }
-            }
+    let mark = |x, y| {
+        bounds.mark(x, y);
+        for (atlas, cells) in atlases.iter().zip(&mut cell_bounds) {
+            let [cw, ch] = atlas.cell;
+            let index = (y / ch) * atlas.grid[0] + x / cw;
+            cells[index as usize].mark(x % cw, y % ch);
         }
+    };
+    // Dispatch once per raster while retaining native alpha precision.
+    use image::DynamicImage::*;
+    match image {
+        ImageRgba8(p) => scan_alpha::<_, 4>(p.as_raw(), width, mark),
+        ImageRgba16(p) => scan_alpha::<_, 4>(p.as_raw(), width, mark),
+        ImageLumaA8(p) => scan_alpha::<_, 2>(p.as_raw(), width, mark),
+        ImageLumaA16(p) => scan_alpha::<_, 2>(p.as_raw(), width, mark),
+        ImageRgba32F(p) => scan_alpha::<_, 4>(p.as_raw(), width, mark),
+        _ => unreachable!("alpha color type is covered"),
     }
     for (atlas, cells) in atlases.iter_mut().zip(cell_bounds) {
         let rects: Vec<_> = cells.iter().map(|cell| cell.rect()).collect();
@@ -249,6 +259,20 @@ pub(crate) fn alpha_and_atlases(
         }),
         atlases,
     )
+}
+
+fn scan_alpha<T: Copy + Default + PartialEq, const CHANNELS: usize>(
+    samples: &[T],
+    width: u32,
+    mut mark: impl FnMut(u32, u32),
+) {
+    for (y, row) in samples.chunks_exact(width as usize * CHANNELS).enumerate() {
+        for (x, pixel) in row.chunks_exact(CHANNELS).enumerate() {
+            if pixel[CHANNELS - 1] != T::default() {
+                mark(x as u32, y as u32);
+            }
+        }
+    }
 }
 
 fn validate_png_chunks(bytes: &[u8], for_crop: bool) -> Result<(), &'static str> {
@@ -275,7 +299,10 @@ fn validate_png_chunks(bytes: &[u8], for_crop: bool) -> Result<(), &'static str>
     Err("PNG lacks a terminal IEND chunk or has a truncated chunk")
 }
 
-pub fn texture(path: &str, bytes: &[u8], grids: &[Grid]) -> Result<Option<Texture>, String> {
+pub(crate) fn decode_texture(
+    path: &str,
+    bytes: &[u8],
+) -> Result<Option<(image::DynamicImage, &'static str)>, String> {
     let ext = Path::new(path)
         .extension()
         .and_then(|ext| ext.to_str())
@@ -292,7 +319,13 @@ pub fn texture(path: &str, bytes: &[u8], grids: &[Grid]) -> Result<Option<Textur
         }
         _ => return Ok(None),
     };
-    let decoded = decode(bytes, format, false)?;
+    Ok(Some((decode(bytes, format, false)?, label)))
+}
+
+pub fn texture(path: &str, bytes: &[u8], grids: &[Grid]) -> Result<Option<Texture>, String> {
+    let Some((decoded, label)) = decode_texture(path, bytes)? else {
+        return Ok(None);
+    };
     let (width, height) = (decoded.width(), decoded.height());
     let pixels = u64::from(width) * u64::from(height);
     let (alpha, atlases) = alpha_and_atlases(&decoded, grids);

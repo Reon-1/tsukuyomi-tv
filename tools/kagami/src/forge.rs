@@ -89,7 +89,7 @@ fn write_new(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     file.write_all(bytes)
 }
 
-fn crop_png(bytes: &[u8]) -> Result<(ManifestCrop, Vec<u8>), String> {
+fn crop_png(bytes: &[u8], edge: u32) -> Result<(ManifestCrop, Vec<u8>), String> {
     let decoded = assets::decode(bytes, ImageFormat::Png, true)?;
     let DynamicImage::ImageRgba8(image) = &decoded else {
         return Err("expected an 8-bit RGBA PNG".to_owned());
@@ -108,6 +108,9 @@ fn crop_png(bytes: &[u8]) -> Result<(ManifestCrop, Vec<u8>), String> {
         return Err(
             "there is no removable transparent border after retaining the gutter".to_owned(),
         );
+    }
+    if width.max(height) > edge {
+        return Err("compiled crop exceeds the texture edge budget".into());
     }
     let pixels = image::imageops::crop_imm(image, left, top, width, height).to_image();
     let png = encode(&pixels)?;
@@ -141,13 +144,14 @@ pub fn compile(
     let (id, theme, effect_ids) = project::forge_scene(&root, asset)?;
     let source = format!("app/{asset}");
     let original = get(&root, &source)?;
-    let (crop, png) = crop_png(&original).map_err(|e| format!("{asset}: {e}"))?;
+    let (crop, png) = crop_png(&original, budgets.max_texture_edge.min(2048))
+        .map_err(|e| format!("{asset}: {e}"))?;
     let [_, _, w, h] = crop.stored_rect;
     let output = Raster::new([w, h], &png);
 
-    let [light, full] = scene_costs(&root, &source, &png, &id, &theme, budgets)?;
-
     let input = Raster::new(crop.original_size, &original);
+    drop(original);
+    let [light, full] = scene_costs(&root, &source, output.size, &id, &theme, budgets)?;
     let manifest = Manifest {
         schema_version: 1,
         theme: id,
@@ -197,7 +201,7 @@ fn write_bundle(out_dir: &Path, manifest: &impl Serialize, png: &[u8]) -> Result
 fn scene_costs(
     root: &Path,
     source: &str,
-    png: &[u8],
+    replacement_size: [u32; 2],
     id: &str,
     theme: &project::Theme,
     budgets: Budgets,
@@ -211,31 +215,28 @@ fn scene_costs(
         .chain(&theme.full.events)
         .collect();
     for path in paths {
-        let bytes = if path == source {
-            None
+        let size = if path == source {
+            replacement_size
         } else {
-            Some(get(root, path)?)
+            let bytes = get(root, path)?;
+            let (decoded, _) = assets::decode_texture(path, &bytes)
+                .map_err(|e| format!("{path}: {e}"))?
+                .ok_or_else(|| format!("{path}: expected a texture"))?;
+            [decoded.width(), decoded.height()]
         };
-        let bytes = bytes.as_deref().unwrap_or(png);
-        let texture = assets::texture(path, bytes, &[])
-            .map_err(|e| format!("{path}: {e}"))?
-            .ok_or_else(|| format!("{path}: expected a texture"))?;
-        if texture.width.max(texture.height) > budgets.max_texture_edge.min(2048)
-            || (theme.prepared.contains(path)
-                && path.ends_with(".jpg")
-                && [texture.width, texture.height] != [1920, 1080])
+        let [width, height] = size;
+        if width.max(height) > budgets.max_texture_edge.min(2048)
+            || (theme.prepared.contains(path) && path.ends_with(".jpg") && size != [1920, 1080])
         {
             return Err(format!(
                 "{path}: invalid scene dimensions or texture edge budget exceeded"
             ));
         }
-        inventory.insert(
-            path.clone(),
-            assets::asset(path.clone(), bytes, Some(texture)),
-        );
+        inventory.insert(path.as_str(), u64::from(width) * u64::from(height) * 4);
     }
-    let light = scene(&inventory, &theme.prepared, &theme.light, 0).peak_with_one_event_rgba_bytes;
-    let full = scene(&inventory, &theme.prepared, &theme.full, 0).peak_with_one_event_rgba_bytes;
+    let rgba = |path: &str| inventory.get(path).copied().unwrap_or(0);
+    let light = scene(rgba, &theme.prepared, &theme.light, 0).peak_with_one_event_rgba_bytes;
+    let full = scene(rgba, &theme.prepared, &theme.full, 0).peak_with_one_event_rgba_bytes;
     if light.max(full) > budgets.max_scene_rgba_bytes {
         return Err(format!(
             "{id}: runnable scene exceeds the {} byte RGBA budget",
@@ -286,6 +287,7 @@ pub fn compile_atlas(
         return Err("expected an 8-bit RGBA wind atlas".into());
     };
     let original = Raster::new([pixels.width(), pixels.height()], &bytes);
+    drop(bytes);
     let (_, atlases) = assets::alpha_and_atlases(&decoded, &[assets::Grid { columns, rows }]);
     let atlas = atlases
         .first()
@@ -326,9 +328,11 @@ pub fn compile_atlas(
                 .map_err(|e| e.to_string())?;
         }
     }
+    drop(decoded);
     let png = encode(&packed)?;
     let output = Raster::new([packed.width(), packed.height()], &png);
-    let [light, full] = scene_costs(&root, &source, &png, "eclipse", &theme, budgets)?;
+    drop(packed);
+    let [light, full] = scene_costs(&root, &source, output.size, "eclipse", &theme, budgets)?;
     let manifest = AtlasManifest {
         schema_version: 2,
         kind: "uniform-wind-atlas",

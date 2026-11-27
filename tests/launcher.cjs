@@ -5,7 +5,8 @@ const { pathToFileURL } = require('node:url');
 const { runInNewContext } = require('node:vm');
 const { chromium } = require('playwright');
 
-const app = pathToFileURL(path.resolve(__dirname, '../app/index.html')).href;
+const testRoot = path.resolve(process.env.TSUKUYOMI_TEST_ROOT || path.join(__dirname, '..'));
+const app = pathToFileURL(path.join(testRoot, 'app/index.html')).href;
 const youtube = '9Ur5IzDKqV.TizenYouTube';
 const netflix = 'org.tizen.netflix-app';
 
@@ -116,10 +117,12 @@ async function fixture(browser, pins, options = {}) {
             systeminfo: { getPropertyValue: (key, done) => sourceRequests.push(done) }
         };
     }, { pins, netflix, options });
-    await page.clock.install(options.time ? { time: new Date(options.time) } : undefined);
-    if (options.paused) await page.clock.pauseAt(new Date(options.time).getTime() + 1000);
+    if (!options.realTime) {
+        await page.clock.install(options.time ? { time: new Date(options.time) } : undefined);
+        if (options.paused) await page.clock.pauseAt(new Date(options.time).getTime() + 1000);
+    }
     await page.goto(options.app || app);
-    await page.clock.runFor(50);
+    if (!options.realTime) await page.clock.runFor(50);
     return page;
 }
 
@@ -148,6 +151,10 @@ async function run() {
         args: ['--allow-file-access-from-files']
     });
     try {
+        if (process.argv.includes('--kagami-timing')) {
+            await testKagamiTiming(browser);
+            return;
+        }
         if (process.argv.includes('--kagami-atlas')) {
             await testKagamiAtlas(browser);
             return;
@@ -1069,7 +1076,7 @@ async function testHorizon(browser) {
 function testCaptionLibrary() {
     const sandbox = { window: {}, document: { getElementById: () => ({}) } };
     for (const source of ['eternal-art.js', 'scene-content.js']) {
-        runInNewContext(fs.readFileSync(path.resolve(__dirname, '../app/' + source), 'utf8'), sandbox);
+        runInNewContext(fs.readFileSync(path.join(testRoot, 'app', source), 'utf8'), sandbox);
     }
     const { captions, captionDeck } = sandbox.window.TsukuyomiSceneContent;
     assert.deepEqual(Object.keys(captions), ['normal', 'night', 'forest', 'dusk', 'classic']);
@@ -1089,10 +1096,10 @@ function testCaptionLibrary() {
             assert.ok(!unique.has(line));
             unique.add(line);
         }
-        const pack = path.resolve(__dirname, '../themes', id);
+        const pack = path.join(testRoot, 'themes', id);
         const manifest = JSON.parse(fs.readFileSync(path.join(pack, 'manifest.json'), 'utf8'));
         const source = fs.readFileSync(path.join(pack, manifest.art.wallpaper));
-        assert.deepEqual(fs.readFileSync(path.resolve(__dirname, '../app/' + theme.wallpaper)), source);
+        assert.deepEqual(fs.readFileSync(path.join(testRoot, 'app', theme.wallpaper)), source);
     }
     assert.equal(unique.size, 520);
     for (const lines of [...Object.values(captions),
@@ -1116,14 +1123,14 @@ function testCaptionLibrary() {
 
 function testShinobiRegistrations() {
     const sandbox = { window: {} };
-    const appRoot = path.resolve(__dirname, '../app');
+    const appRoot = path.join(testRoot, 'app');
     runInNewContext(fs.readFileSync(path.join(appRoot, 'eternal-art.js'), 'utf8'), sandbox);
     const allowlist = JSON.parse(fs.readFileSync(path.join(appRoot, 'eternal-assets.json'), 'utf8'));
     const shinobi = Object.values(sandbox.window.TsukuyomiEternalArt.themes)
         .filter(theme => theme.collection === 'Shinobi Horizons');
     assert.equal(shinobi.length, 10);
     for (const theme of shinobi) {
-        const source = path.resolve(__dirname, '../themes', theme.id);
+        const source = path.join(testRoot, 'themes', theme.id);
         const manifest = JSON.parse(fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'));
         assert.deepEqual(Array.from(theme.focal), manifest.art.focalPoint);
         assert.deepEqual(Array.from(theme.captions),
@@ -1155,7 +1162,7 @@ function testRotationPolicy() {
         Math: Object.assign(Object.create(Math), { random: () => draw })
     };
     for (const source of ['eternal-art.js', 'rotation.js']) {
-        runInNewContext(fs.readFileSync(path.resolve(__dirname, '../app/' + source), 'utf8'), sandbox);
+        runInNewContext(fs.readFileSync(path.join(testRoot, 'app', source), 'utf8'), sandbox);
     }
     const { choose, committed, due, fail, foreground, reset } = sandbox.window.TsukuyomiRotation;
     const date = { getTime: () => 123, getHours: () => 8 };
@@ -1245,6 +1252,63 @@ async function checkCaptionWrap(page, captions, id) {
         return tooLong;
     }, captions);
     assert.deepEqual(tooLong, [], id + ' caption wrapping');
+}
+
+// Real browser callback timing. Keep the fixture's fake clock disabled for this mode.
+async function testKagamiTiming(browser) {
+    const results = [];
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+        for (const motion of ['static', 'light', 'full']) {
+            const page = await fixture(browser, ['@youtube', '@netflix'], {
+                viewport, realTime: true,
+                preferences: { wallpaper: 'normal', motion, themeMode: 'manual', idle: false,
+                    clock: false, idleQuote: false, weather: false }
+            });
+            try {
+                await page.waitForFunction(expected => {
+                    const stage = document.getElementById('stage');
+                    const wallpaper = document.getElementById('wallpaper');
+                    const hair = document.getElementById('scene-hair');
+                    return stage.dataset.theme === 'eclipse' && wallpaper.naturalWidth === 1920
+                        && !stage.classList.contains('scene-curtained') && hair.hidden === (expected === 'static');
+                }, motion);
+                await page.evaluate(() => document.fonts.ready.then(() => true));
+                const runs = [];
+                for (let trial = 0; trial < 3; trial++) {
+                    runs.push(await page.evaluate(() => new Promise((resolve, reject) => {
+                        const gaps = [];
+                        let first;
+                        let previous;
+                        let handle;
+                        const timer = setTimeout(() => {
+                            cancelAnimationFrame(handle);
+                            reject(new Error('requestAnimationFrame sampling timed out'));
+                        }, 10000);
+                        function frame(now) {
+                            if (first === undefined) first = now;
+                            if (previous !== undefined) gaps.push(now - previous);
+                            previous = now;
+                            if (now - first < 3000) {
+                                handle = requestAnimationFrame(frame);
+                                return;
+                            }
+                            clearTimeout(timer);
+                            gaps.sort((a, b) => a - b);
+                            const value = fraction => Number(gaps[Math.ceil(gaps.length * fraction) - 1].toFixed(2));
+                            resolve({ samples: gaps.length, p50_ms: value(.5), p95_ms: value(.95),
+                                max_ms: value(1), over_25_ms: gaps.filter(gap => gap > 25).length });
+                        }
+                        handle = requestAnimationFrame(frame);
+                    })));
+                }
+                results.push({ viewport, motion, runs });
+            } finally {
+                await page.close();
+            }
+        }
+    }
+    console.log(JSON.stringify({ browser: browser.version(), scene: 'eclipse',
+        metric: 'headless_request_animation_frame', results }, null, 2));
 }
 
 async function testSceneLayouts(browser) {

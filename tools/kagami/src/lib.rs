@@ -151,18 +151,18 @@ fn rgba(assets: &BTreeMap<String, Asset>, path: &str) -> u64 {
 }
 
 fn scene(
-    assets: &BTreeMap<String, Asset>,
+    mut rgba_bytes: impl FnMut(&str) -> u64,
     prepared: &BTreeSet<String>,
     mode: &Mode,
     incoming: u64,
 ) -> SceneCost {
     let continuous: BTreeSet<_> = prepared.union(&mode.continuous).collect();
-    let base = continuous.iter().map(|asset| rgba(assets, asset)).sum();
+    let base = continuous.iter().map(|asset| rgba_bytes(asset)).sum();
     let event = mode
         .events
         .iter()
         .filter(|path| !continuous.contains(path))
-        .map(|path| rgba(assets, path))
+        .map(|path| rgba_bytes(path))
         .max()
         .unwrap_or(0);
     SceneCost {
@@ -225,8 +225,18 @@ fn theme_reports(
                 .map(|(_, bytes)| *bytes)
                 .max()
                 .unwrap_or(0);
-            let light = scene(assets, &theme.prepared, &theme.light, incoming);
-            let full = scene(assets, &theme.prepared, &theme.full, incoming);
+            let light = scene(
+                |path| rgba(assets, path),
+                &theme.prepared,
+                &theme.light,
+                incoming,
+            );
+            let full = scene(
+                |path| rgba(assets, path),
+                &theme.prepared,
+                &theme.full,
+                incoming,
+            );
             for (mode, cost) in [("Light", &light), ("Full", &full)] {
                 if cost.peak_with_one_event_rgba_bytes > budgets.max_scene_rgba_bytes {
                     issue(
@@ -415,10 +425,12 @@ pub fn inspect(root: &Path, budgets: Budgets) -> std::io::Result<Report> {
     let mut issues = Vec::new();
     let files = assets::files(root, &mut issues)?;
     let mut texts = BTreeMap::new();
+    let mut metadata_left = 32 * 1024 * 1024;
     for (path, absolute) in &files {
         if metadata(path) {
-            match assets::read(absolute) {
+            match assets::read_bounded(absolute, metadata_left.min(4 * 1024 * 1024)) {
                 Ok(bytes) => {
+                    metadata_left -= bytes.len() as u64;
                     texts.insert(path.clone(), bytes);
                 }
                 Err(e) => issue(
