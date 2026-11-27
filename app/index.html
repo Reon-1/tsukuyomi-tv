@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="connect-src https://api.open-meteo.com">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TSUKUYOMI · Eternal Cycle</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="scene.css">
+    <link rel="stylesheet" href="eternal.css">
+    <style id="theme-palette"></style>
+    <style id="eternal-motion"></style>
+</head>
+<body>
+    <main id="stage">
+        <img class="wallpaper" id="wallpaper" alt="">
+        <div class="character-light" aria-hidden="true">
+            <i id="scene-hair"></i>
+            <i id="scene-cloak"></i>
+            <div id="eternal-character"></div>
+        </div>
+        <div id="portrait-eyes" class="portrait-eyes" aria-hidden="true" hidden></div>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="atmosphere" aria-hidden="true">
+            <i id="scene-aura"></i>
+            <i id="scene-mist"></i>
+            <i id="scene-mist-far"></i>
+            <div id="eternal-atmosphere"></div>
+            <div id="dusk-rain" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <i class="drift drift-maple"></i>
+            <i class="drift drift-leaf"></i>
+            <i class="drift drift-near"></i>
+            <i class="drift drift-distant"></i>
+            <i class="drift drift-petal"></i>
+        </div>
+        <div id="scene-curtain" aria-hidden="true"></div>
+        <div id="home-readout" hidden>
+            <time id="home-clock" hidden><span id="clock-value"></span> <span id="clock-period"></span></time>
+            <div id="home-weather" hidden>
+                <span id="weather-symbol" aria-hidden="true"></span><span id="weather-reading"></span>
+                <span id="weather-qualifier" hidden>· Cached</span>
+                <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noreferrer" tabindex="-1">Open-Meteo</a>
+            </div>
+        </div>
+        <blockquote id="idle-quote" aria-hidden="true"></blockquote>
+        <div class="interface">
+            <header class="masthead">
+                <h1>TSUKUYOMI</h1>
+            </header>
+
+            <section id="home" class="screen" aria-labelledby="home-title">
+                <div class="dock-heading">
+                    <h2 id="home-title" class="sr-only">Home</h2>
+                    <span id="dock-position" class="dock-position" hidden></span>
+                    <nav class="home-utilities" aria-label="Launcher utilities">
+                        <button type="button" data-action="apps">Apps</button>
+                        <button type="button" data-action="sources">Sources</button>
+                        <button type="button" data-action="settings">Settings</button>
+                    </nav>
+                    <span id="pin-options" hidden>↓ Options</span>
+                </div>
+                <div class="tiles" id="dock"></div>
+                <p id="move-guide" role="status" hidden>← → Move <b>OK</b> Save <b>Return</b> Cancel</p>
+                <p id="home-empty" class="copy" hidden>No pinned apps. Open Apps to pin a favorite.</p>
+            </section>
+
+            <section id="apps" class="screen" aria-labelledby="apps-title" hidden>
+                <h2 id="apps-title">Installed apps</h2>
+                <div class="apps-toolbar">
+                    <button type="button" class="row" data-action="refresh">Refresh Apps</button>
+                    <button type="button" class="row" data-action="back">Back <span aria-hidden="true">↵</span></button>
+                </div>
+                <div id="app-list" class="device-list"></div>
+                <p id="app-help" class="copy" role="status">Checking available apps…</p>
+            </section>
+
+            <section id="app-actions" class="screen" aria-labelledby="app-actions-title" hidden>
+                <h2 id="app-actions-title"></h2>
+                <button type="button" class="row" data-action="move-on-home" hidden>Move on Home</button>
+                <button type="button" class="row" data-action="open-app">Open</button>
+                <button type="button" class="row" data-action="toggle-pin">Pin to Home</button>
+                <button type="button" class="row" data-action="pin-left">Move Left</button>
+                <button type="button" class="row" data-action="pin-right">Move Right</button>
+                <button type="button" class="row single" data-action="back">Back <span aria-hidden="true">↵</span></button>
+            </section>
+
+            <section id="sources" class="screen" aria-labelledby="sources-title" hidden>
+                <h2 id="sources-title">Sources</h2>
+                <div id="source-list" class="device-list"></div>
+                <p id="source-help" class="copy">Checking connected HDMI inputs…</p>
+                <button type="button" class="row single" data-action="back">Back <span aria-hidden="true">↵</span></button>
+            </section>
+
+            <section id="settings" class="screen" aria-labelledby="settings-title" hidden>
+                <h2 id="settings-title">Settings</h2>
+                <div class="settings-list">
+                    <h3>Scene &amp; motion</h3>
+                    <button type="button" class="row" data-action="themeMode">Theme mode <span data-value="themeMode">Manual</span></button>
+                    <button type="button" class="row scene-picker-link" data-action="wallpaper">Choose scene <span data-value="wallpaper">Deep Night</span></button>
+                    <button type="button" class="row" data-action="motion">Presentation <span data-value="motion">Light</span></button>
+                    <button type="button" class="row" data-action="reduced">Reduced motion <span data-value="reduced">Off</span></button>
+                    <h3>Home readout</h3>
+                    <button type="button" class="row" data-action="clock">Home clock <span data-value="clock">On</span></button>
+                    <button type="button" class="row" data-action="idleQuote">Cinematic captions <span data-value="idleQuote">On</span></button>
+                    <button type="button" class="row" data-action="weather">Home weather <span data-value="weather">Off</span></button>
+                    <button type="button" class="row" data-action="weatherCity">Weather city <span data-value="weatherCity">Kathmandu</span></button>
+                    <h3>Playback &amp; idle</h3>
+                    <button type="button" class="row" data-action="intro">Launch animation <span data-value="intro">On</span></button>
+                    <button type="button" class="row" data-action="handoff">App transitions <span data-value="handoff">On</span></button>
+                    <button type="button" class="row" data-action="tracking">Portrait gaze <span data-value="tracking">On</span></button>
+                    <button type="button" class="row" data-action="ambient">Ambient effects <span data-value="ambient">On</span></button>
+                    <button type="button" class="row" data-action="idle">Ambient Idle Mode <span data-value="idle">On</span></button>
+                    <button type="button" class="row" data-action="idleSeconds">Idle timeout <span data-value="idleSeconds">30 sec</span></button>
+                    <h3>Launcher</h3>
+                    <button type="button" class="row" data-action="autoPin">Automatically add new apps to Home <span data-value="autoPin">On</span></button>
+                    <button type="button" class="row" data-action="about">About</button>
+                    <button type="button" class="row" data-action="confirm">Exit TSUKUYOMI</button>
+                    <button type="button" class="row" data-action="back">Back <span aria-hidden="true">↵</span></button>
+                </div>
+                <p id="setting-guide" hidden>← → Adjust</p>
+            </section>
+
+            <section id="themes" class="screen" aria-labelledby="themes-title" hidden>
+                <div class="theme-heading">
+                    <h2 id="themes-title">Choose a scene</h2>
+                    <span id="theme-collection"></span>
+                </div>
+                <div id="theme-list" class="device-list"></div>
+                <button type="button" class="row single" data-action="back">Back <span aria-hidden="true">↵</span></button>
+            </section>
+
+            <section id="about" class="screen" aria-labelledby="about-title" hidden>
+                <h2 id="about-title">About</h2>
+                <div class="copy">
+                    <p>Version 1.15.1 <span aria-hidden="true">·</span> Shinobi Horizons</p>
+                    <p>Open TSUKUYOMI from Samsung Apps. Use Add to Home if your TV offers it.</p>
+                    <p>Weather by Open-Meteo under <a href="https://open-meteo.com/en/licence" target="_blank" rel="noreferrer" tabindex="-1">CC BY 4.0</a>. Readings are rounded and require a secure connection.</p>
+                    <p id="youtube-diagnostic"></p>
+                </div>
+                <button type="button" class="row single" data-action="back">Back <span aria-hidden="true">↵</span></button>
+            </section>
+
+            <section id="confirm" class="screen" aria-labelledby="confirm-title" hidden>
+                <h2 id="confirm-title">Exit TSUKUYOMI?</h2>
+                <div class="decision">
+                    <button type="button" class="row" data-action="back">Stay</button>
+                    <button type="button" class="row" data-action="exit">Exit</button>
+                </div>
+            </section>
+
+            <footer id="launcher-status">
+                <p id="status" role="status"></p>
+            </footer>
+        </div>
+        <div class="transition" id="transition" aria-hidden="true" hidden>
+            <div id="frame" class="frame"></div>
+        </div>
+        <div class="handoff" id="handoff" aria-hidden="true" hidden>
+            <img src="assets/mangekyo.png" alt="">
+        </div>
+    </main>
+    <script src="tv.js"></script>
+    <script src="home-apps.js"></script>
+    <script src="app-icons.js"></script>
+    <script src="scene-art.js"></script>
+    <script src="eternal-art.js"></script>
+    <script src="scene-content.js"></script>
+    <script src="weather.js"></script>
+    <script src="portrait-eyes.js"></script>
+    <script src="eternal-effects.js"></script>
+    <script src="rotation.js"></script>
+    <script src="scene.js"></script>
+    <script src="remote.js"></script>
+</body>
+</html>

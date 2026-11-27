@@ -1,0 +1,294 @@
+{
+  "schema_version": 3,
+  "pack": "TSUKUYOMI v1.9 \u2014 Cinematic Living Themes",
+  "stage": [
+    1920,
+    1080
+  ],
+  "themes": {
+    "eclipse": {
+      "name": "Eclipse",
+      "accent": "#d92f45",
+      "quote": "Power and resolve in crimson silence.",
+      "wallpaper": "eclipse/wallpaper.jpg",
+      "eye_mode": "anchor_hints_only",
+      "eye_anchor_hints_stage_px": [
+        [
+          1370,
+          313
+        ],
+        [
+          1568,
+          312
+        ]
+      ],
+      "hair": {
+        "atlas": "eclipse/hair-atlas.png",
+        "rect": [
+          1110,
+          70,
+          565,
+          575
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 2400
+      },
+      "cloak": {
+        "atlas": "eclipse/cloak-atlas.png",
+        "rect": [
+          860,
+          460,
+          1060,
+          620
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 3000
+      },
+      "aura": {
+        "path": "eclipse/aura.png",
+        "rect": [
+          1140,
+          210,
+          320,
+          720
+        ],
+        "period_ms": 5000
+      },
+      "smoke": {
+        "path": "eclipse/smoke.png",
+        "rect": [
+          930,
+          680,
+          540,
+          280
+        ],
+        "period_ms": 8600
+      },
+      "leaves": [
+        "eclipse/leaf-0.png",
+        "eclipse/leaf-1.png"
+      ]
+    },
+    "deep_night": {
+      "name": "Deep Night",
+      "accent": "#8f79ff",
+      "quote": "Moonlight, rain, and the calm before a thought.",
+      "wallpaper": "deep_night/wallpaper.jpg",
+      "eye_mode": "anchor_hints_only",
+      "eye_anchor_hints_stage_px": [
+        [
+          1369,
+          300
+        ],
+        [
+          1570,
+          290
+        ]
+      ],
+      "hair": {
+        "atlas": "deep_night/hair-atlas.png",
+        "rect": [
+          1120,
+          48,
+          540,
+          570
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 2400
+      },
+      "cloak": {
+        "atlas": "deep_night/cloak-atlas.png",
+        "rect": [
+          990,
+          420,
+          930,
+          650
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 3000
+      },
+      "aura": {
+        "path": "deep_night/aura.png",
+        "rect": [
+          1140,
+          210,
+          320,
+          720
+        ],
+        "period_ms": 5000
+      },
+      "smoke": {
+        "path": "deep_night/smoke.png",
+        "rect": [
+          930,
+          680,
+          540,
+          280
+        ],
+        "period_ms": 8600
+      },
+      "leaves": [
+        "deep_night/leaf-0.png",
+        "deep_night/leaf-1.png"
+      ]
+    },
+    "konoha_woods": {
+      "name": "Konoha Woods",
+      "accent": "#36b79d",
+      "quote": "A hidden village remembered in silence.",
+      "wallpaper": "konoha_woods/wallpaper.jpg",
+      "eye_mode": "anchor_hints_only",
+      "eye_anchor_hints_stage_px": [
+        [
+          1375,
+          313
+        ],
+        [
+          1569,
+          309
+        ]
+      ],
+      "hair": {
+        "atlas": "konoha_woods/hair-atlas.png",
+        "rect": [
+          1105,
+          52,
+          560,
+          540
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 2400
+      },
+      "cloak": {
+        "atlas": "konoha_woods/cloak-atlas.png",
+        "rect": [
+          1015,
+          405,
+          905,
+          655
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 3000
+      },
+      "aura": {
+        "path": "konoha_woods/aura.png",
+        "rect": [
+          1140,
+          210,
+          320,
+          720
+        ],
+        "period_ms": 5000
+      },
+      "smoke": {
+        "path": "konoha_woods/smoke.png",
+        "rect": [
+          930,
+          680,
+          540,
+          280
+        ],
+        "period_ms": 8600
+      },
+      "leaves": [
+        "konoha_woods/leaf-0.png",
+        "konoha_woods/leaf-1.png"
+      ]
+    },
+    "amber_dusk": {
+      "name": "Amber Dusk",
+      "accent": "#ff8d4e",
+      "quote": "I will love you always.",
+      "wallpaper": "amber_dusk/wallpaper.jpg",
+      "eye_mode": "anchor_hints_only",
+      "eye_anchor_hints_stage_px": [
+        [
+          1375,
+          283
+        ],
+        [
+          1573,
+          273
+        ]
+      ],
+      "hair": {
+        "atlas": "amber_dusk/hair-atlas.png",
+        "rect": [
+          1100,
+          55,
+          560,
+          510
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 2400
+      },
+      "cloak": {
+        "atlas": "amber_dusk/cloak-atlas.png",
+        "rect": [
+          1045,
+          410,
+          875,
+          650
+        ],
+        "grid": [
+          4,
+          3
+        ],
+        "frame_count": 12,
+        "period_ms": 3000
+      },
+      "aura": {
+        "path": "amber_dusk/aura.png",
+        "rect": [
+          1140,
+          210,
+          320,
+          720
+        ],
+        "period_ms": 5000
+      },
+      "smoke": {
+        "path": "amber_dusk/smoke.png",
+        "rect": [
+          930,
+          680,
+          540,
+          280
+        ],
+        "period_ms": 8600
+      },
+      "leaves": [
+        "amber_dusk/leaf-0.png",
+        "amber_dusk/leaf-1.png"
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "TSUKUYOMI Eye-Layer Upgrade v3",
+  "target": "Samsung UA50MU6100 Tizen 3.0 Chromium M47",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "wallpaper": "backgrounds/itachi_eyes_ready_1920x1080.jpg",
+  "eye_layers": [
+    {
+      "side": "viewer_left",
+      "x": 1368,
+      "y": 338,
+      "width": 143,
+      "height": 73
+    },
+    {
+      "side": "viewer_right",
+      "x": 1630,
+      "y": 342,
+      "width": 117,
+      "height": 70
+    }
+  ],
+  "gaze_directions": [
+    "center",
+    "left",
+    "right",
+    "up",
+    "down"
+  ],
+  "open_frames": 12,
+  "close_frames": 12,
+  "blink_frames": 8,
+  "frame_duration_ms": {
+    "open": 60,
+    "close": 60,
+    "blink": 65
+  },
+  "file_naming": "eyes/{gaze|open|close|blink}/{sequence}_{left|right}.png",
+  "notes": [
+    "All eye sprites are small transparent images preclipped to openings in this particular wallpaper, placed at exact x/y CSS pixels at 1920x1080.",
+    "Use absolute positioning within a 1920x1080 scaled root canvas; do not use CSS background-size:cover with a differently scaled/positioned eye layer.",
+    "These are first-pass aligned overlays, visually review on physical TV. Do not mix with older wallpapers or eye layers.",
+    "Opening/closing eye sequences are iris emergence/retraction, not a fully hand-drawn eyelid-closed portrait; use optional standalone Mangekyo startup sequence if desired."
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "id": "river_of_resolve",
+  "name": "River of Resolve",
+  "revision": 1,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1450,
+      300
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#EFF2F2",
+    "mutedText": "#D3E8EF",
+    "hintText": "#C4E2EE",
+    "valueAccent": "#BCDFED",
+    "focusBorder": "#A4D7EC",
+    "focusFill": "#1E303E",
+    "selectionMarker": "#C3E2EE",
+    "cardFill": "#0C141D",
+    "cardBorder": "#425C6C",
+    "transitionTint": "#0D1720",
+    "captionText": "#EFF2F2",
+    "clockText": "#F2F3F2",
+    "weatherText": "#DFECF0"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "cinematic copy",
+      "clock": "tabular local Horizon face",
+      "caption": "quiet editorial"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.52,
+    "transition": {
+      "preset": "curtain",
+      "color": "#0D1720",
+      "peakOpacity": 0.8,
+      "fadeOutMs": 230,
+      "fadeInMs": 400
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 5,
+      "afternoon": 3,
+      "evening": 2,
+      "night": 1
+    }
+  },
+  "effects": [
+    {
+      "id": "river_mist",
+      "preset": "fog-drift",
+      "texture": "effects/river_mist.png",
+      "layer": "atmosphere",
+      "box": [
+        1030,
+        650,
+        470,
+        195
+      ],
+      "travel": [
+        190,
+        -28
+      ],
+      "opacity": [
+        0.092,
+        0.42
+      ],
+      "scale": [
+        0.97,
+        1.04
+      ],
+      "durationMs": 26500,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "water_sheen",
+      "preset": "reflection-shimmer",
+      "texture": "effects/water_sheen.png",
+      "layer": "atmosphere",
+      "box": [
+        1240,
+        775,
+        330,
+        170
+      ],
+      "travel": [
+        34,
+        10
+      ],
+      "opacity": [
+        0.101,
+        0.46
+      ],
+      "scale": [
+        0.93,
+        1.03
+      ],
+      "durationMs": 16600,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "water_arc",
+      "preset": "energy-ring",
+      "texture": "effects/water_arc.png",
+      "layer": "atmosphere",
+      "box": [
+        1300,
+        720,
+        270,
+        135
+      ],
+      "travel": [
+        12,
+        -9
+      ],
+      "opacity": [
+        0.11,
+        0.5
+      ],
+      "scale": [
+        0.65,
+        1.55
+      ],
+      "durationMs": 5100,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "ambientEvent",
+        "waitMs": [
+          240000,
+          600000
+        ],
+        "minStableHomeMs": 12000
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

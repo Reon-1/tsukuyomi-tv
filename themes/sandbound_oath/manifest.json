@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "id": "sandbound_oath",
+  "name": "Sandbound Oath",
+  "revision": 2,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1500,
+      290
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#F9EFE5",
+    "mutedText": "#F6DEC4",
+    "hintText": "#F4D4B1",
+    "valueAccent": "#F3CFA8",
+    "focusBorder": "#F1C08B",
+    "focusFill": "#443128",
+    "selectionMarker": "#F4D3B0",
+    "cardFill": "#1D1616",
+    "cardBorder": "#725743",
+    "transitionTint": "#221918",
+    "captionText": "#F9EFE5",
+    "clockText": "#FAF1E8",
+    "weatherText": "#F7E5D1"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "cinematic dawn",
+      "clock": "tabular local Horizon face",
+      "caption": "quiet editorial"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.62,
+    "transition": {
+      "preset": "curtain",
+      "color": "#221918",
+      "peakOpacity": 0.8,
+      "fadeOutMs": 230,
+      "fadeInMs": 400
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 2,
+      "afternoon": 5,
+      "evening": 4,
+      "night": 0
+    }
+  },
+  "effects": [
+    {
+      "id": "sand_ribbon",
+      "preset": "trail-pass",
+      "texture": "effects/sand_ribbon.png",
+      "layer": "atmosphere",
+      "box": [
+        780,
+        740,
+        420,
+        90
+      ],
+      "travel": [
+        220,
+        -24
+      ],
+      "opacity": [
+        0.092,
+        0.42
+      ],
+      "scale": [
+        0.92,
+        1.1
+      ],
+      "durationMs": 20500,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "sand_grain",
+      "preset": "particle-drift",
+      "texture": "effects/sand_grain.png",
+      "layer": "atmosphere",
+      "box": [
+        870,
+        695,
+        15,
+        13
+      ],
+      "travel": [
+        260,
+        -85
+      ],
+      "opacity": [
+        0.132,
+        0.6
+      ],
+      "scale": [
+        0.8,
+        1.1
+      ],
+      "durationMs": 12200,
+      "phaseMs": 0,
+      "instances": {
+        "light": 4,
+        "full": 7
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "dune_crest",
+      "preset": "energy-ring",
+      "texture": "effects/dune_crest.png",
+      "layer": "atmosphere",
+      "box": [
+        900,
+        780,
+        250,
+        105
+      ],
+      "travel": [
+        65,
+        -35
+      ],
+      "opacity": [
+        0.084,
+        0.38
+      ],
+      "scale": [
+        0.7,
+        1.5
+      ],
+      "durationMs": 5400,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "ambientEvent",
+        "waitMs": [
+          240000,
+          600000
+        ],
+        "minStableHomeMs": 12000
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

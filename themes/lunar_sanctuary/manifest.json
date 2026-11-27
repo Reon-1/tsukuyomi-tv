@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "lunar_sanctuary",
+  "name": "Lunar Sanctuary",
+  "revision": 1,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1500,
+      340
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#F1F4FF",
+    "mutedText": "#C7CEE8",
+    "hintText": "#A4ADD1",
+    "valueAccent": "#B5C7FF",
+    "focusBorder": "#9DB5F5",
+    "focusFill": "#253250",
+    "selectionMarker": "#C7D6FF",
+    "cardFill": "#152038",
+    "cardBorder": "#47567D",
+    "transitionTint": "#111A30",
+    "captionText": "#F4F7FF",
+    "clockText": "#F1F4FF",
+    "weatherText": "#CED7F1"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "refined literary serif",
+      "clock": "soft serif",
+      "caption": "tranquil serif italic"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.44,
+    "transition": {
+      "preset": "curtain",
+      "color": "#101A2A",
+      "peakOpacity": 0.82,
+      "fadeOutMs": 220,
+      "fadeInMs": 420
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 1,
+      "afternoon": 1,
+      "evening": 3,
+      "night": 5
+    }
+  },
+  "effects": [
+    {
+      "id": "shimmer",
+      "preset": "reflection-shimmer",
+      "texture": "effects/shimmer.png",
+      "layer": "atmosphere",
+      "box": [
+        1060,
+        640,
+        700,
+        240
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "firefly",
+      "preset": "particle-drift",
+      "texture": "effects/firefly.png",
+      "layer": "atmosphere",
+      "box": [
+        1220,
+        640,
+        120,
+        120
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 3,
+        "full": 5
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "petal",
+      "preset": "particle-drift",
+      "texture": "effects/petal.png",
+      "layer": "atmosphere",
+      "box": [
+        1220,
+        640,
+        120,
+        120
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 3,
+        "full": 5
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

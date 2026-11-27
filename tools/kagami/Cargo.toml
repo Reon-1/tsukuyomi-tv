@@ -1,0 +1,18 @@
+[package]
+name = "kagami"
+version = "0.3.1"
+edition = "2021"
+rust-version = "1.88"
+description = "Visual asset audit and compiler for TSUKUYOMI"
+publish = false
+
+[dependencies]
+image = { version = "~0.25.6", default-features = false, features = ["jpeg", "png"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+# The integration test decodes every asset in the real checkout.
+[profile.test]
+opt-level = 2

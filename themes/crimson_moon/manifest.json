@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "crimson_moon",
+  "name": "Crimson Moon",
+  "revision": 1,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1500,
+      340
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#F8E5E2",
+    "mutedText": "#D8B4B7",
+    "hintText": "#BE9398",
+    "valueAccent": "#E77A88",
+    "focusBorder": "#D95D6E",
+    "focusFill": "#341A22",
+    "selectionMarker": "#EEA0AB",
+    "cardFill": "#1C0F14",
+    "cardBorder": "#63333D",
+    "transitionTint": "#190C11",
+    "captionText": "#F5D6D3",
+    "clockText": "#F8E5E2",
+    "weatherText": "#DFC0C3"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "monumental serif",
+      "clock": "stately serif",
+      "caption": "dramatic serif italic"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.44,
+    "transition": {
+      "preset": "curtain",
+      "color": "#140B10",
+      "peakOpacity": 0.82,
+      "fadeOutMs": 220,
+      "fadeInMs": 420
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 0,
+      "afternoon": 1,
+      "evening": 3,
+      "night": 5
+    }
+  },
+  "effects": [
+    {
+      "id": "dust",
+      "preset": "particle-drift",
+      "texture": "effects/dust.png",
+      "layer": "atmosphere",
+      "box": [
+        1220,
+        640,
+        120,
+        120
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 3,
+        "full": 5
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "moon_halo",
+      "preset": "aura-breathe",
+      "texture": "effects/moon-halo.png",
+      "layer": "atmosphere",
+      "box": [
+        1160,
+        160,
+        560,
+        560
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 2400,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "ambientEvent",
+        "waitMs": [
+          240000,
+          540000
+        ],
+        "minStableHomeMs": 12000
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

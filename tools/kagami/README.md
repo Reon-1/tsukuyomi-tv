@@ -1,0 +1,62 @@
+# KAGAMI v0.3.1 · Hardware Validation
+
+KAGAMI audits TSUKUYOMI artwork and compiles opt-in effect crops on the development machine. Observatory reads the checkout's `app/` and `themes/` trees. Forge writes separate effect and atlas bundles for experimental staging. The default Tizen widget build uses the Python pipeline.
+
+## Run from the repository root
+
+Build with stable Rust and the supplied lockfile. The crate declares Rust 1.88 as its minimum version.
+
+```sh
+cargo build --release --locked --manifest-path tools/kagami/Cargo.toml
+tools/kagami/target/release/kagami scan
+tools/kagami/target/release/kagami analyze
+tools/kagami/target/release/kagami validate
+tools/kagami/target/release/kagami analyze --json > /tmp/kagami-report.json
+tools/kagami/target/release/kagami validate --max-texture-edge 2048 --max-scene-mib 16
+```
+
+Use `--root /path/to/samsungtv` from outside the checkout. The default searches up from the current directory for `app/` and `themes/`. The three Observatory commands emit the same deterministic, versioned JSON with `--json`. Human output emphasizes inventory, opportunities, or diagnostics depending on the command. `validate` exits 1 on errors and 0 when only warnings remain. All commands exit 2 on command-line or operational failure that prevents reporting. Per-file failures appear in the report. Archived legacy atlas defects and images outside known runtime references that exceed the device edge budget are warnings. The default budget is 2,048 px per runtime axis and 21 MiB for an active scene including one eligible event. That 21 MiB is an audit threshold based on the current Full maximum.
+
+## Verify hardware test artifacts
+
+```sh
+python -B -m tools.kagami.hardware verify
+```
+
+The [hardware runbook](HARDWARE.md) covers the stable baseline, controlled comparisons, local sample summaries, and the current measurement limits.
+
+## Compile an experimental pilot
+
+```sh
+kagami=tools/kagami/target/release/kagami
+halo=assets/eternal/crimson_moon/moon_halo.png
+forge_dir="$(mktemp -d /tmp/kagami-forge.XXXXXX)"
+"$kagami" compile --asset "$halo" --out-dir "$forge_dir/bundle" --dry-run --json
+"$kagami" compile --asset "$halo" --out-dir "$forge_dir/bundle"
+python -B deploy.py --build-only --kagami-pilot "$forge_dir/bundle"
+```
+
+Use a Python environment with Pillow for the experimental stage. `--out-dir` names a new directory beneath an existing parent. A dry run checks the same inputs and budgets and emits the proposed manifest, including source and output PNG hashes, without writing. Forge accepts statically decoded 8-bit RGBA PNGs referenced by enabled Eternal Cycle effects. The Crimson Moon staging adapter uses schema 1. Eclipse hair uses a separate uniform-frame schema and build flag. See the [Eclipse atlas instructions](ATLAS.md). See the [Forge contract, results, and test commands](FORGE.md).
+
+## What the audit reports contain
+
+- Inventory includes successfully read files under both trees, SHA-256, on-disk size, and decoded PNG/JPEG dimensions and RGBA estimates. Exact duplicate groups can include intentional source and generated copies.
+- PNG alpha bounds use every nonzero alpha value. Known sheets include declared frames and timing, inferred legacy grids where the header disagrees, cell bounds, and occupied pixel counts. Tight-cell totals represent ideal area before gutters and packing. Unreferenced-image lists are candidates and can include preview inputs and files whose references are assembled dynamically.
+- The per-theme model uses generated scene metadata and the current runtime branches. Static includes the wallpaper, registered eyes and stationary legacy aura. Light and Full add unique URLs used by those modes, with separate estimates for continuous motion, one eligible event, and incoming wallpaper/eye overlap. The picker thumbnail is included in theme inventory. Scene estimates omit picker, shared UI, intro/exit, caches, decode buffers, and compositor surfaces.
+- Validation checks file signatures and decoding for still PNG and JPEG, expected artwork dimensions, known local references, theme identity and IDs, required parsed metadata, caption and byte-copy parity for Eternal Cycle, the generated Eternal Cycle allowlist, and budgets. Historical metadata, fonts, and other files are inventoried. Python retains responsibility for full generator field rules, art registration, deployment allowlist and signature verification.
+
+File dimensions, hashes, and alpha occupancy come from the checkout. Decoded bytes use `width × height × 4` regardless of encoded color or size. Scene membership is a model of visible or preparing textures and cannot predict browser retention, GPU allocations or frame pacing. Cropping and downsampling candidates may overlap.
+
+## Layout
+
+- `src/assets.rs` walks regular files without following symlinks, caps files at 64 MiB, and bounds image decode to 8,192 px per axis and 32 Mi-pixels. Decoder allocation limits apply where supported. PNG and JPEG are decoded sequentially, with no image buffer retained after inspection.
+- `src/project.rs` reads the existing TSUKUYOMI manifests and generated JSON assignments. A small set of documented rules accounts for dynamically assembled paths and legacy scene modes.
+- `src/lib.rs` combines inventory, checks and cost models. `src/main.rs` handles arguments and presentation. `src/forge.rs` compiles explicit registry effects and emits the crop contract. `pilot.py` adapts that contract to a staged Crimson Moon build.
+
+```sh
+cargo fmt --manifest-path tools/kagami/Cargo.toml -- --check
+cargo clippy --locked --manifest-path tools/kagami/Cargo.toml --all-targets -- -D warnings
+cargo test --locked --manifest-path tools/kagami/Cargo.toml
+```
+
+See the [Observatory audit](OBSERVATORY.md) for the verified v1.14.0 baseline and all 14 theme estimates.

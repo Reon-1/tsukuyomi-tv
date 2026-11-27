@@ -1,0 +1,4 @@
+# Host-only asset regeneration and staging tools.
+Pillow==13.0.0
+numpy==2.3.5
+fonttools==4.68.0

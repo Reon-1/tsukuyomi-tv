@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TSUKUYOMI eye alignment</title>
+<link rel="stylesheet" href="../app/style.css">
+<style>
+html, body { height: auto; overflow: auto; }
+body { margin: 22px; width: auto; font-size: 16px; font-family: sans-serif; }
+.preview { position: relative; width: 100%; max-width: 1200px; padding-top: 56.25%; overflow: hidden; }
+.preview-wrap { max-width: 1200px; }
+#plate, #eyes, #guides { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#eyes, #guides { width: 1920px; height: 1080px; transform-origin: top left; pointer-events: none; }
+.guide { position: absolute; width: 20px; height: 20px; margin: -10px; border: 2px solid #f5858e; border-radius: 50%; }
+textarea { width: min(100%, 1180px); height: 175px; background: #171a20; color: #e8e5e3; }
+button { padding: 6px 12px; }
+</style>
+</head>
+<body>
+<h2>Portrait eye alignment</h2>
+<p>Click the plate to read its 1920×1080 coordinates and aim the eyes. Pick a clean plate for layer tests.</p>
+<label>Plate <input id="pick" type="file" accept="image/*"></label>
+<label><input id="show-guides" type="checkbox" checked> Eye centers</label>
+<output id="point"></output>
+<div class="preview-wrap"><div class="preview" id="preview">
+    <img id="plate" src="../app/assets/portrait/normal.jpg" alt="Portrait plate">
+    <div id="eyes"></div>
+    <div id="guides">
+        <i class="guide" style="left:1446px;top:380px"></i>
+        <i class="guide" style="left:1690px;top:378px"></i>
+    </div>
+</div></div>
+<p><label for="layout">Two eye rectangles in plate coordinates. Use image paths relative to this tool.</label></p>
+<textarea id="layout" spellcheck="false">[
+  {"x":1368,"y":338,"width":143,"height":73,"irisX":30,"irisY":10,"irisWidth":42,"maxX":5,"maxY":3,"iris":"","foreground":""},
+  {"x":1630,"y":342,"width":117,"height":70,"irisX":38,"irisY":12,"irisWidth":43,"maxX":5,"maxY":3,"iris":"","foreground":""}
+]</textarea>
+<p><button type="button" id="apply">Apply eye layers</button> <output id="result"></output></p>
+<script src="../app/portrait-eyes.js"></script>
+<script>
+(function () {
+    'use strict';
+    var preview = document.getElementById('preview');
+    var mount = document.getElementById('eyes');
+    var guides = document.getElementById('guides');
+    var plate = document.getElementById('plate');
+    var result = document.getElementById('result');
+    var controller;
+    var objectUrl;
+
+    function resize() {
+        var scale = preview.clientWidth / 1920;
+        mount.style.transform = guides.style.transform = 'scale(' + scale + ')';
+    }
+
+    function imageUrl(value) {
+        return typeof value === 'string' && value.trim();
+    }
+
+    document.getElementById('apply').onclick = function () {
+        try {
+            var layout = JSON.parse(document.getElementById('layout').value);
+            if (!Array.isArray(layout) || layout.length !== 2 || !layout.every(function (eye) {
+                return imageUrl(eye.iris) && imageUrl(eye.foreground) &&
+                    ['x', 'y', 'width', 'height', 'irisX', 'irisY', 'irisWidth', 'maxX', 'maxY'].every(function (key) {
+                        return typeof eye[key] === 'number' && isFinite(eye[key]);
+                    });
+            })) {
+                throw Error('Provide two eye rectangles with a foreground and iris image for each.');
+            }
+            controller = window.TsukuyomiEyes.attach(mount, layout);
+            result.textContent = 'Click around the plate to check travel and seams.';
+        } catch (error) {
+            result.textContent = error.message;
+        }
+    };
+    preview.onclick = function (event) {
+        var rect = preview.getBoundingClientRect();
+        var point = {
+            x: Math.round((event.clientX - rect.left) * 1920 / rect.width),
+            y: Math.round((event.clientY - rect.top) * 1080 / rect.height)
+        };
+        document.getElementById('point').textContent = point.x + ', ' + point.y;
+        if (controller) {
+            controller.lookAt(point);
+        }
+    };
+    document.getElementById('pick').onchange = function () {
+        if (this.files[0]) {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = URL.createObjectURL(this.files[0]);
+            plate.src = objectUrl;
+        }
+    };
+    document.getElementById('show-guides').onchange = function () {
+        guides.hidden = !this.checked;
+    };
+    window.onresize = resize;
+    resize();
+}());
+</script>
+</body>
+</html>

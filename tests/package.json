@@ -1,0 +1,13 @@
+{
+  "name": "tsukuyomi-desktop-tests",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check:es5": "node check-es5.cjs",
+    "test": "node launcher.cjs"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0",
+    "playwright": "1.62.1"
+  }
+}

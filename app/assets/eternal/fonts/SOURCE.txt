@@ -1,0 +1,11 @@
+Upstream: The Noto Project Authors, Noto Sans and Noto Serif
+https://github.com/notofonts/latin-greek-cyrillic
+License: SIL Open Font License 1.1 (OFL.txt)
+
+Input: Noto Sans Regular/Light and Noto Serif Regular/Italic, version 2.015,
+ttfautohint 1.8.4.7-5d5b, distributed by Arch noto-fonts 1:2026.10.01-1.
+The original font name records include this copyright and OFL license.
+Modified with tools/build-eternal-fonts.py (FontTools 4.68.0).
+The derivatives are named Horizon Sans, Horizon Light, and Horizon Serif.
+Changes: subset to Basic Latin, Latin-1 Supplement, and General Punctuation.
+Converted the static subsets to WOFF 1.0. Retained the original legal notices.

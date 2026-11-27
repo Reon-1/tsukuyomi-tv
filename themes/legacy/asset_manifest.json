@@ -1,0 +1,44 @@
+{
+  "name": "TSUKUYOMI v1.3.1 supplemental atmosphere sprites",
+  "purpose": "Optional transparent sprites for feathers, crows, localized aura and small glows. Does not change the validated Itachi portrait, gaze layers or app icon.",
+  "assets": {
+    "feather_sprites": [
+      "feathers/feather_01.png",
+      "feathers/feather_02.png",
+      "feathers/feather_03.png",
+      "feathers/feather_04.png"
+    ],
+    "feather_shadows": [
+      "feathers/feather_shadow_01.png",
+      "feathers/feather_shadow_02.png"
+    ],
+    "crow_sprites": [
+      "crows/crow_01.png",
+      "crows/crow_02.png",
+      "crows/crow_03.png"
+    ],
+    "aura_soft": "lighting/aura_soft.png",
+    "aura_edge": "lighting/aura_edge.png",
+    "aura_pulse": "lighting/aura_pulse.png",
+    "eye_glow": [
+      "glow/eye_glow_01.png",
+      "glow/eye_glow_02.png",
+      "glow/eye_glow_03.png"
+    ],
+    "ember": [
+      "glow/ember_01.png",
+      "glow/ember_02.png",
+      "glow/ember_03.png"
+    ]
+  },
+  "suggested_defaults": {
+    "visible_feathers_max": 2,
+    "visible_crows_max": 1,
+    "ambient_animation": "CSS transform and opacity; no continuous JavaScript render loop",
+    "aura_layer": "Behind character when possible; current portrait is flattened, so otherwise position a subtle glow outside silhouette edge",
+    "reduced_motion": "Disable feather/crow travel; static aura only",
+    "pause_on_app_handoff": true,
+    "preload_sprites": true
+  },
+  "compatibility": "Tizen 3.0 Chromium M47: PNG/RGBA, ES5, simple CSS transforms/opacity."
+}

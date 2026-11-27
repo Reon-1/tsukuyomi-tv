@@ -1,0 +1,1 @@
+Gaara at sunset above Sunagakure. Original generated standalone anime fan-art, resized to the fixed TV stage. Sand effects occupy the lower valley; the portrait is static. Preview the effect positions on device before deployment.

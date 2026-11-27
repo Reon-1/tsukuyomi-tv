@@ -1,0 +1,858 @@
+{
+  "schemaVersion": 2,
+  "title": "TSUKUYOMI — Eclipse, Konoha Edition",
+  "stage": {
+    "width": 1920,
+    "height": 1080,
+    "rectFormat": "[left, top, width, height] in CSS pixels",
+    "points": "[x,y] in CSS pixels, top-left origin"
+  },
+  "target": {
+    "model": "Samsung MU6100",
+    "tizen": "3.0",
+    "chromium": 47
+  },
+  "wallpapers": {
+    "normal": {
+      "path": "wallpapers/eclipse-normal.jpg",
+      "label": "Eclipse",
+      "sourcePath": "../../app/assets/portrait/normal.jpg",
+      "sourceSHA256": "e890e80bfaac81e0d1705230c0c4ce4c4b4578623d6ad0d163bf3ac9c19279b7",
+      "eyeCropJPEGDelta": [
+        {
+          "maxChannelDelta8bit": 9,
+          "meanChannelDelta8bit": 1.103
+        },
+        {
+          "maxChannelDelta8bit": 11,
+          "meanChannelDelta8bit": 1.034
+        }
+      ]
+    },
+    "night": {
+      "path": "wallpapers/eclipse-night.jpg",
+      "label": "Deep Night",
+      "sourcePath": "../../app/assets/portrait/night.jpg",
+      "sourceSHA256": "9ffde15e99e391d4f2434dbb989702da1a444cdd48d6da8b2c8345ff38efce5c",
+      "eyeCropJPEGDelta": [
+        {
+          "maxChannelDelta8bit": 6,
+          "meanChannelDelta8bit": 0.665
+        },
+        {
+          "maxChannelDelta8bit": 6,
+          "meanChannelDelta8bit": 0.654
+        }
+      ]
+    },
+    "forest": {
+      "path": "wallpapers/eclipse-forest.jpg",
+      "label": "Konoha Woods",
+      "sourcePath": "../../app/assets/portrait/night.jpg",
+      "sourceSHA256": "9ffde15e99e391d4f2434dbb989702da1a444cdd48d6da8b2c8345ff38efce5c",
+      "eyeCropJPEGDelta": [
+        {
+          "maxChannelDelta8bit": 6,
+          "meanChannelDelta8bit": 0.665
+        },
+        {
+          "maxChannelDelta8bit": 6,
+          "meanChannelDelta8bit": 0.654
+        }
+      ]
+    },
+    "dusk": {
+      "path": "wallpapers/eclipse-dusk.jpg",
+      "label": "Amber Dusk",
+      "sourcePath": "../../app/assets/portrait/normal.jpg",
+      "sourceSHA256": "e890e80bfaac81e0d1705230c0c4ce4c4b4578623d6ad0d163bf3ac9c19279b7",
+      "eyeCropJPEGDelta": [
+        {
+          "maxChannelDelta8bit": 9,
+          "meanChannelDelta8bit": 1.103
+        },
+        {
+          "maxChannelDelta8bit": 11,
+          "meanChannelDelta8bit": 1.034
+        }
+      ]
+    }
+  },
+  "wind": [
+    {
+      "id": "hair",
+      "rect": [
+        810,
+        639,
+        326,
+        217
+      ],
+      "pivot": [
+        272,
+        32
+      ],
+      "periodSeconds": 11,
+      "phaseSeconds": -3.2,
+      "fade": [
+        30,
+        27,
+        32,
+        30
+      ],
+      "range": {
+        "x": [
+          -2.2,
+          0.8
+        ],
+        "y": [
+          -1.2,
+          1.4
+        ],
+        "degrees": [
+          -0.74,
+          0.38
+        ]
+      },
+      "files": {
+        "normal": "wind/normal-hair.png",
+        "night": "wind/night-hair.png",
+        "forest": "wind/forest-hair.png",
+        "dusk": "wind/dusk-hair.png"
+      }
+    },
+    {
+      "id": "cloak",
+      "rect": [
+        770,
+        845,
+        458,
+        235
+      ],
+      "pivot": [
+        345,
+        18
+      ],
+      "periodSeconds": 14,
+      "phaseSeconds": -5.1,
+      "fade": [
+        30,
+        27,
+        38,
+        30
+      ],
+      "range": {
+        "x": [
+          -1.5,
+          0.8
+        ],
+        "y": [
+          -0.8,
+          1.1
+        ],
+        "degrees": [
+          -0.38,
+          0.22
+        ]
+      },
+      "files": {
+        "normal": "wind/normal-cloak.png",
+        "night": "wind/night-cloak.png",
+        "forest": "wind/forest-cloak.png",
+        "dusk": "wind/dusk-cloak.png"
+      }
+    }
+  ],
+  "eyes": {
+    "layers": [
+      {
+        "side": "left",
+        "rect": [
+          1368,
+          338,
+          143,
+          73
+        ],
+        "center": [
+          77,
+          41
+        ],
+        "aperture": "eyes/aperture-left.png",
+        "iris": "eyes/iris-left.png",
+        "sourceIrisPath": "../../app/assets/portrait/iris-left.png",
+        "sourceIrisSHA256": "a40525c090a85131e474ee0a14685e8ed44b8f0ff59de15e306d9342f3c39ad3"
+      },
+      {
+        "side": "right",
+        "rect": [
+          1630,
+          342,
+          117,
+          70
+        ],
+        "center": [
+          59,
+          37
+        ],
+        "aperture": "eyes/aperture-right.png",
+        "iris": "eyes/iris-right.png",
+        "sourceIrisPath": "../../app/assets/portrait/iris-right.png",
+        "sourceIrisSHA256": "35c41d868c703c882b8cd83c0f80b0e1b92a4afd3c998e46c625b04849324ecf"
+      }
+    ],
+    "travel": [
+      4.2,
+      1.55
+    ],
+    "focusTransitionMs": 250,
+    "focusTiming": "cubic-bezier(.22,.66,.28,1)",
+    "idleXAmplitude": 0.7,
+    "idleYAmplitude": 0.38
+  },
+  "aura": {
+    "path": "sprites/aura-wine.png",
+    "rect": [
+      492,
+      290,
+      800,
+      517
+    ],
+    "periodSeconds": 19,
+    "opacity": [
+      0.27,
+      0.47
+    ]
+  },
+  "branding": {
+    "path": "branding/tsukuyomi-itachi-quote.png",
+    "rect": [
+      217,
+      89,
+      445,
+      118
+    ],
+    "quote": "I will love you always.",
+    "quoteSpeaker": "Itachi Uchiha",
+    "quoteSource": "https://naruto-official.com/en/news/01_1333",
+    "alternateSigil": {
+      "path": "branding/konoha-leaf-sigil.png",
+      "rect": [
+        111,
+        98,
+        76,
+        76
+      ]
+    }
+  },
+  "images": [
+    {
+      "path": "wallpapers/eclipse-normal.jpg",
+      "kind": "wallpaper",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 213742,
+      "decodedRGBABytes": 8294400,
+      "sha256": "b64ba6284626554860d10df57d47f0f5ac2bf97f1a648aa67f544da5dacdc4af",
+      "mode": "normal",
+      "alpha": false
+    },
+    {
+      "path": "wind/normal-hair.png",
+      "kind": "wind",
+      "width": 326,
+      "height": 217,
+      "bytes": 59282,
+      "decodedRGBABytes": 282968,
+      "sha256": "f8876db6c213e3b593ecf857b27117f26a86e18ed845178a30bdf5abdda1840b",
+      "mode": "normal",
+      "layer": "hair",
+      "alpha": true
+    },
+    {
+      "path": "wind/normal-cloak.png",
+      "kind": "wind",
+      "width": 458,
+      "height": 235,
+      "bytes": 76170,
+      "decodedRGBABytes": 430520,
+      "sha256": "a9145c64ab7e219f7327b74e80e51655e730d600a2fb82283a3299f1dde0dc4b",
+      "mode": "normal",
+      "layer": "cloak",
+      "alpha": true
+    },
+    {
+      "path": "wallpapers/eclipse-night.jpg",
+      "kind": "wallpaper",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 174723,
+      "decodedRGBABytes": 8294400,
+      "sha256": "d6d94a3c60d056588d4ec427083d069e4f95a0469aaf00c5366653e67c48a6b0",
+      "mode": "night",
+      "alpha": false
+    },
+    {
+      "path": "wind/night-hair.png",
+      "kind": "wind",
+      "width": 326,
+      "height": 217,
+      "bytes": 49468,
+      "decodedRGBABytes": 282968,
+      "sha256": "4e518056c8c2f51a3f0a1c8e94ba0509fcca58338935464ccdfc5715518a3ed9",
+      "mode": "night",
+      "layer": "hair",
+      "alpha": true
+    },
+    {
+      "path": "wind/night-cloak.png",
+      "kind": "wind",
+      "width": 458,
+      "height": 235,
+      "bytes": 58900,
+      "decodedRGBABytes": 430520,
+      "sha256": "bf0db03b8240e244d45a9cc9baa6fd997c89f120f2690c032a2a519d2c178ead",
+      "mode": "night",
+      "layer": "cloak",
+      "alpha": true
+    },
+    {
+      "path": "wallpapers/eclipse-forest.jpg",
+      "kind": "wallpaper",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 226345,
+      "decodedRGBABytes": 8294400,
+      "sha256": "d6c5f2ac9a0fa729a2aa32b7b5c6d2457c8ef388a41b3439998a451ab6453ce4",
+      "mode": "forest",
+      "alpha": false
+    },
+    {
+      "path": "wind/forest-hair.png",
+      "kind": "wind",
+      "width": 326,
+      "height": 217,
+      "bytes": 52861,
+      "decodedRGBABytes": 282968,
+      "sha256": "ec15e9aaea58daed4bf79a5fb72a968a5adc8ba53d1a4a48b5171d2630463d34",
+      "mode": "forest",
+      "layer": "hair",
+      "alpha": true
+    },
+    {
+      "path": "wind/forest-cloak.png",
+      "kind": "wind",
+      "width": 458,
+      "height": 235,
+      "bytes": 59901,
+      "decodedRGBABytes": 430520,
+      "sha256": "6321d3b2f8ec252827f1e430e87d6cc861eb9f9533f83ab5c99e0f6392b6202e",
+      "mode": "forest",
+      "layer": "cloak",
+      "alpha": true
+    },
+    {
+      "path": "wallpapers/eclipse-dusk.jpg",
+      "kind": "wallpaper",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 223130,
+      "decodedRGBABytes": 8294400,
+      "sha256": "355fd958a379625aa48c440c69198cc2971b90a1ccf40e92a6e5ab3a4c46f6b6",
+      "mode": "dusk",
+      "alpha": false
+    },
+    {
+      "path": "wind/dusk-hair.png",
+      "kind": "wind",
+      "width": 326,
+      "height": 217,
+      "bytes": 65256,
+      "decodedRGBABytes": 282968,
+      "sha256": "8c074e8eeb518a66cdc3f5c74fafbb3660d61aa5f9b8bf4452f5db346f4f6913",
+      "mode": "dusk",
+      "layer": "hair",
+      "alpha": true
+    },
+    {
+      "path": "wind/dusk-cloak.png",
+      "kind": "wind",
+      "width": 458,
+      "height": 235,
+      "bytes": 73758,
+      "decodedRGBABytes": 430520,
+      "sha256": "fcc6ccde33def7bb40597fab0b7863ca560854a60c487de9acb2148d6b180db2",
+      "mode": "dusk",
+      "layer": "cloak",
+      "alpha": true
+    },
+    {
+      "path": "sprites/leaf-maple.png",
+      "kind": "particle",
+      "width": 112,
+      "height": 96,
+      "bytes": 9766,
+      "decodedRGBABytes": 43008,
+      "sha256": "6e445a94af7eba1ce506740f99e1b876a6b1786d15a70faa455955d9d1bda997",
+      "alpha": true
+    },
+    {
+      "path": "sprites/leaf-beech.png",
+      "kind": "particle",
+      "width": 106,
+      "height": 80,
+      "bytes": 6966,
+      "decodedRGBABytes": 33920,
+      "sha256": "32ef8872e6a256111de8db185143b282e549839bd5197567510e9addc729b466",
+      "alpha": true
+    },
+    {
+      "path": "sprites/leaf-copper.png",
+      "kind": "particle",
+      "width": 112,
+      "height": 96,
+      "bytes": 9930,
+      "decodedRGBABytes": 43008,
+      "sha256": "87acad4ebe0b19c3f0334cf6190611ac6964858c749197d11e4283f69f64758d",
+      "alpha": true
+    },
+    {
+      "path": "sprites/aura-wine.png",
+      "kind": "aura",
+      "width": 384,
+      "height": 248,
+      "bytes": 73073,
+      "decodedRGBABytes": 380928,
+      "sha256": "12c25966f4536e4214896ee0bb2b892cec2c8e2074f602548e9710d0f7e45d94",
+      "alpha": true
+    },
+    {
+      "path": "branding/tsukuyomi-itachi-quote.png",
+      "kind": "wordmark",
+      "width": 445,
+      "height": 118,
+      "bytes": 11815,
+      "decodedRGBABytes": 210040,
+      "sha256": "8764ee6bc2e2ac5b42476db9db6b125b0d8367af1004d7490ed607e193492415",
+      "alpha": true
+    },
+    {
+      "path": "branding/konoha-leaf-sigil.png",
+      "kind": "sigil",
+      "width": 76,
+      "height": 76,
+      "bytes": 7165,
+      "decodedRGBABytes": 23104,
+      "sha256": "286379a23451e33a7a5371fea651789b4c596001762ae6b553027a5b94e308d3",
+      "alpha": true
+    },
+    {
+      "path": "eyes/aperture-left.png",
+      "kind": "eye-aperture",
+      "width": 143,
+      "height": 73,
+      "bytes": 1649,
+      "decodedRGBABytes": 41756,
+      "sha256": "7d9579c6fd7284da8345e8e101f49e753683617805434c00353ad48c138bf2f4",
+      "side": "left",
+      "alpha": true
+    },
+    {
+      "path": "eyes/iris-left.png",
+      "kind": "iris",
+      "width": 143,
+      "height": 73,
+      "bytes": 4649,
+      "decodedRGBABytes": 41756,
+      "sha256": "6e9d8be1f426dabe7b464922c26ca1777410d45c251a6a5cce2e3e7b4dbcc222",
+      "side": "left",
+      "alpha": true
+    },
+    {
+      "path": "eyes/aperture-right.png",
+      "kind": "eye-aperture",
+      "width": 117,
+      "height": 70,
+      "bytes": 1382,
+      "decodedRGBABytes": 32760,
+      "sha256": "a699ff84b5215fffe93f4d58d8cf822d65a56b3055baa48e7678193dc573121b",
+      "side": "right",
+      "alpha": true
+    },
+    {
+      "path": "eyes/iris-right.png",
+      "kind": "iris",
+      "width": 117,
+      "height": 70,
+      "bytes": 4609,
+      "decodedRGBABytes": 32760,
+      "sha256": "001107ba04a9bc814e267a3ded491251572645a8bc38522bb154a0abf239579a",
+      "side": "right",
+      "alpha": true
+    }
+  ],
+  "particles": {
+    "transformStopsPercent": [
+      0,
+      32,
+      62,
+      100
+    ],
+    "opacityStopsPercent": [
+      0,
+      14,
+      85,
+      100
+    ],
+    "pathFormat": "[translateX px, translateY px, rotation degrees, scaleX]",
+    "tracks": [
+      {
+        "id": 1,
+        "sprite": "leaf-maple",
+        "rect": [
+          1010,
+          124,
+          53,
+          45
+        ],
+        "seconds": 24,
+        "phase": -5.9,
+        "peak": 0.74,
+        "path": [
+          [
+            -8,
+            0,
+            3,
+            0.85
+          ],
+          [
+            94,
+            153,
+            69,
+            0.58
+          ],
+          [
+            176,
+            338,
+            141,
+            0.85
+          ],
+          [
+            268,
+            551,
+            229,
+            1
+          ]
+        ]
+      },
+      {
+        "id": 2,
+        "sprite": "leaf-beech",
+        "rect": [
+          687,
+          179,
+          47,
+          35
+        ],
+        "seconds": 24,
+        "phase": -11.9,
+        "peak": 0.57,
+        "path": [
+          [
+            0,
+            0,
+            -35,
+            1
+          ],
+          [
+            132,
+            167,
+            30,
+            0.64
+          ],
+          [
+            191,
+            312,
+            127,
+            0.89
+          ],
+          [
+            295,
+            591,
+            219,
+            0.82
+          ]
+        ]
+      },
+      {
+        "id": 3,
+        "sprite": "leaf-copper",
+        "rect": [
+          744,
+          372,
+          59,
+          51
+        ],
+        "seconds": 24,
+        "phase": -17.9,
+        "peak": 0.68,
+        "path": [
+          [
+            0,
+            0,
+            -45,
+            0.96
+          ],
+          [
+            114,
+            99,
+            9,
+            0.65
+          ],
+          [
+            227,
+            226,
+            71,
+            0.82
+          ],
+          [
+            407,
+            453,
+            128,
+            0.78
+          ]
+        ]
+      },
+      {
+        "id": 4,
+        "sprite": "leaf-maple",
+        "rect": [
+          573,
+          433,
+          37,
+          32
+        ],
+        "seconds": 24,
+        "phase": -23.9,
+        "peak": 0.52,
+        "path": [
+          [
+            0,
+            0,
+            128,
+            1
+          ],
+          [
+            111,
+            105,
+            177,
+            0.5
+          ],
+          [
+            211,
+            247,
+            230,
+            0.83
+          ],
+          [
+            378,
+            475,
+            289,
+            1
+          ]
+        ]
+      },
+      {
+        "id": 5,
+        "sprite": "leaf-beech",
+        "rect": [
+          821,
+          88,
+          32,
+          24
+        ],
+        "seconds": 31,
+        "phase": -23.7,
+        "peak": 0.46,
+        "path": [
+          [
+            0,
+            0,
+            10,
+            0.79
+          ],
+          [
+            78,
+            168,
+            118,
+            0.59
+          ],
+          [
+            172,
+            352,
+            207,
+            0.83
+          ],
+          [
+            298,
+            665,
+            282,
+            1
+          ]
+        ]
+      },
+      {
+        "id": 6,
+        "sprite": "leaf-copper",
+        "rect": [
+          971,
+          229,
+          42,
+          36
+        ],
+        "seconds": 29,
+        "phase": -17.5,
+        "peak": 0.43,
+        "path": [
+          [
+            0,
+            0,
+            -61,
+            1
+          ],
+          [
+            67,
+            92,
+            -27,
+            0.57
+          ],
+          [
+            132,
+            264,
+            29,
+            0.96
+          ],
+          [
+            242,
+            552,
+            81,
+            0.81
+          ]
+        ]
+      },
+      {
+        "id": 7,
+        "sprite": "leaf-maple",
+        "rect": [
+          624,
+          310,
+          26,
+          22
+        ],
+        "seconds": 26,
+        "phase": -6.1,
+        "peak": 0.4,
+        "path": [
+          [
+            0,
+            0,
+            114,
+            1
+          ],
+          [
+            136,
+            162,
+            191,
+            0.65
+          ],
+          [
+            226,
+            341,
+            268,
+            0.87
+          ],
+          [
+            376,
+            566,
+            360,
+            1
+          ]
+        ]
+      }
+    ],
+    "lightTrackIds": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "profiles": {
+    "normal": {
+      "full": {
+        "activeImageCount": 13,
+        "activeImageBytes": 480198,
+        "estimatedUniqueDecodedRGBABytes": 9890928
+      },
+      "light": {
+        "activeImageCount": 12,
+        "activeImageBytes": 404028,
+        "estimatedUniqueDecodedRGBABytes": 9460408
+      },
+      "static": {
+        "activeImageCount": 8,
+        "activeImageBytes": 318084,
+        "estimatedUniqueDecodedRGBABytes": 9057504
+      }
+    },
+    "night": {
+      "full": {
+        "activeImageCount": 13,
+        "activeImageBytes": 414095,
+        "estimatedUniqueDecodedRGBABytes": 9890928
+      },
+      "light": {
+        "activeImageCount": 12,
+        "activeImageBytes": 355195,
+        "estimatedUniqueDecodedRGBABytes": 9460408
+      },
+      "static": {
+        "activeImageCount": 8,
+        "activeImageBytes": 279065,
+        "estimatedUniqueDecodedRGBABytes": 9057504
+      }
+    },
+    "forest": {
+      "full": {
+        "activeImageCount": 13,
+        "activeImageBytes": 470111,
+        "estimatedUniqueDecodedRGBABytes": 9890928
+      },
+      "light": {
+        "activeImageCount": 12,
+        "activeImageBytes": 410210,
+        "estimatedUniqueDecodedRGBABytes": 9460408
+      },
+      "static": {
+        "activeImageCount": 8,
+        "activeImageBytes": 330687,
+        "estimatedUniqueDecodedRGBABytes": 9057504
+      }
+    },
+    "dusk": {
+      "full": {
+        "activeImageCount": 13,
+        "activeImageBytes": 493148,
+        "estimatedUniqueDecodedRGBABytes": 9890928
+      },
+      "light": {
+        "activeImageCount": 12,
+        "activeImageBytes": 419390,
+        "estimatedUniqueDecodedRGBABytes": 9460408
+      },
+      "static": {
+        "activeImageCount": 8,
+        "activeImageBytes": 327472,
+        "estimatedUniqueDecodedRGBABytes": 9057504
+      }
+    }
+  }
+}

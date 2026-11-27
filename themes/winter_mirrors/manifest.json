@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "id": "winter_mirrors",
+  "name": "Winter Mirrors",
+  "revision": 3,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1520,
+      360
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#EEF5FF",
+    "mutedText": "#D4E2F2",
+    "hintText": "#B8CADF",
+    "valueAccent": "#D9E3FF",
+    "focusBorder": "#A8C2E7",
+    "focusFill": "#1B2230",
+    "selectionMarker": "#D9E3FF",
+    "cardFill": "#171D29",
+    "cardBorder": "#475A78",
+    "transitionTint": "#171D28",
+    "captionText": "#F4F8FF",
+    "clockText": "#EEF5FF",
+    "weatherText": "#D4E2F2"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "cinematic fourth",
+      "clock": "tabular local Horizon face",
+      "caption": "quiet editorial"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.52,
+    "transition": {
+      "preset": "curtain",
+      "color": "#171D28",
+      "peakOpacity": 0.8,
+      "fadeOutMs": 230,
+      "fadeInMs": 400
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 2,
+      "afternoon": 1,
+      "evening": 3,
+      "night": 5
+    }
+  },
+  "effects": [
+    {
+      "id": "snowfall",
+      "preset": "particle-drift",
+      "texture": "effects/snowflake.png",
+      "layer": "atmosphere",
+      "box": [
+        1020,
+        70,
+        18,
+        18
+      ],
+      "travel": [
+        120,
+        420
+      ],
+      "opacity": [
+        0.12,
+        0.68
+      ],
+      "scale": [
+        0.9,
+        1.05
+      ],
+      "durationMs": 17000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 4,
+        "full": 8
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "river_mist",
+      "preset": "fog-drift",
+      "texture": "effects/river_mist.png",
+      "layer": "atmosphere",
+      "box": [
+        700,
+        605,
+        520,
+        140
+      ],
+      "travel": [
+        90,
+        -4
+      ],
+      "opacity": [
+        0.04,
+        0.17
+      ],
+      "scale": [
+        1.0,
+        1.04
+      ],
+      "durationMs": 31000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "ice_sheen",
+      "preset": "trail-pass",
+      "texture": "effects/ice_sheen.png",
+      "layer": "atmosphere",
+      "box": [
+        820,
+        830,
+        360,
+        65
+      ],
+      "travel": [
+        130,
+        0
+      ],
+      "opacity": [
+        0.04,
+        0.2
+      ],
+      "scale": [
+        1.0,
+        1.07
+      ],
+      "durationMs": 9000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "ambientEvent",
+        "waitMs": [
+          260000,
+          620000
+        ],
+        "minStableHomeMs": 12000
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

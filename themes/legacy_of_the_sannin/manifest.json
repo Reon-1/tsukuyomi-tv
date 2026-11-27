@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "legacy_of_the_sannin",
+  "name": "Legacy of the Sannin",
+  "revision": 1,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1500,
+      340
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#3C2C22",
+    "mutedText": "#6F5C4C",
+    "hintText": "#85705E",
+    "valueAccent": "#A8844B",
+    "focusBorder": "#99713C",
+    "focusFill": "#E8D7BA",
+    "selectionMarker": "#B8945F",
+    "cardFill": "#E5D4B5",
+    "cardBorder": "#B89F76",
+    "transitionTint": "#C6B08A",
+    "captionText": "#3A2B23",
+    "clockText": "#4A3528",
+    "weatherText": "#6F5B46"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "editorial Japanese-inspired serif",
+      "clock": "classic serif",
+      "caption": "brush-toned serif italic"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.44,
+    "transition": {
+      "preset": "curtain",
+      "color": "#D9C19D",
+      "peakOpacity": 0.82,
+      "fadeOutMs": 220,
+      "fadeInMs": 420
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 4,
+      "afternoon": 4,
+      "evening": 2,
+      "night": 1
+    }
+  },
+  "effects": [
+    {
+      "id": "ink",
+      "preset": "particle-drift",
+      "texture": "effects/ink.png",
+      "layer": "atmosphere",
+      "box": [
+        1220,
+        640,
+        120,
+        120
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "leaf",
+      "preset": "particle-drift",
+      "texture": "effects/leaf.png",
+      "layer": "atmosphere",
+      "box": [
+        1220,
+        640,
+        120,
+        120
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 3,
+        "full": 5
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "dust",
+      "preset": "particle-drift",
+      "texture": "effects/dust.png",
+      "layer": "atmosphere",
+      "box": [
+        1220,
+        640,
+        120,
+        120
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 3,
+        "full": 5
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

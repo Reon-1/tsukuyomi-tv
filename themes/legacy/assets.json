@@ -1,0 +1,27 @@
+{
+  "project": "TSUKUYOMI \u2014 The Watcher",
+  "tv": "Samsung UA50MU6100 (Tizen 3.0 Chromium M47)",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "assets": {
+    "wallpaper": "backgrounds/wallpaper_1920x1080.jpg",
+    "mangekyo_open": {
+      "frames": 12,
+      "duration_ms_per_frame": 65
+    },
+    "mangekyo_close": {
+      "frames": 12,
+      "duration_ms_per_frame": 65
+    },
+    "blink": {
+      "frames": 7,
+      "duration_ms_per_frame": 75
+    },
+    "gaze": "eyes/gaze/gaze_{direction}.png",
+    "app_icon": "icons/app_icon_sharingan.png",
+    "wallpaper_png": "backgrounds/wallpaper_1920x1080.png"
+  },
+  "important": "Portrait wallpaper is flattened; separate eye sprites are stylized overlays and require manual calibration to portrait before claiming convincing face-level gaze tracking. Background files in v2 were corrected to remove baked-in filename captions."
+}

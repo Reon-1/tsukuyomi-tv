@@ -1,0 +1,284 @@
+.interface, .shade { transition: opacity 230ms ease-out; }
+
+.cinematic-idle .interface {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cinematic-idle .shade { opacity: .44; }
+
+#idle-quote {
+    position: absolute;
+    left: 112px;
+    top: 475px;
+    max-width: 870px;
+    margin: 0;
+    padding: 0 0 0 21px;
+    border-left: 2px solid #a1a2aa;
+    font: italic 35px/1.4 Georgia, serif;
+    text-shadow: 0 2px 8px #08090b, 0 0 22px #08090b;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scene-home.quote-enabled #idle-quote { opacity: .91; }
+.cinematic-idle #idle-quote { top: 727px; font-size: 40px; }
+.cinematic-idle.scene-home.quote-enabled #idle-quote { opacity: 1; }
+
+.character-light i, .atmosphere i {
+    position: absolute;
+    pointer-events: none;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+#scene-aura { opacity: .78; }
+.scene-moving #scene-aura { animation: aura-travel 22s -6s ease-in-out infinite; }
+
+#scene-mist {
+    animation: mist-drift 17s -5s linear infinite;
+}
+
+#scene-mist-far {
+    animation: mist-drift 26s -18s linear infinite reverse;
+}
+
+[data-theme="deep_night"] #scene-mist { animation-duration: 21s; }
+[data-theme="konoha_woods"] #scene-mist { animation-duration: 23s; }
+
+@keyframes aura-travel {
+    0%, 100% { opacity: .78; transform: translate3d(0, 0, 0); }
+    48% { opacity: .94; transform: translate3d(4px, -3px, 0); }
+    76% { opacity: .82; transform: translate3d(1px, -2px, 0); }
+}
+
+@keyframes mist-drift {
+    0% { opacity: 0; transform: translate3d(-88px, 33px, 0) scale(.91); }
+    22% { opacity: .86; }
+    70% { opacity: .79; }
+    100% { opacity: 0; transform: translate3d(170px, -55px, 0) scale(1.08); }
+}
+
+.atmosphere i.drift {
+    opacity: 0;
+    background-size: contain;
+}
+
+.scene-moving .drift-maple {
+    display: block;
+    left: 891px;
+    top: 91px;
+    width: 52px;
+    height: 52px;
+    animation: drift-east 23s -9s linear infinite;
+}
+
+.scene-moving .drift-leaf {
+    display: block;
+    left: 705px;
+    top: 126px;
+    width: 34px;
+    height: 34px;
+    animation: drift-west 29s -20s linear infinite;
+}
+
+.scene-moving .drift-near {
+    display: block;
+    left: 999px;
+    top: 253px;
+    width: 68px;
+    height: 68px;
+    animation: drift-west 34s -11s linear infinite;
+}
+
+.scene-moving.scene-full .drift-distant {
+    display: block;
+    left: 609px;
+    top: 76px;
+    width: 24px;
+    height: 24px;
+    animation: drift-east 31s -15s linear infinite;
+}
+
+.scene-moving.scene-full .drift-petal {
+    display: block;
+    left: 1091px;
+    top: 375px;
+    width: 27px;
+    height: 27px;
+    animation: drift-accent 43s -7s linear infinite;
+}
+
+[data-theme="konoha_woods"].scene-moving .drift-maple { animation-duration: 31s; }
+[data-theme="konoha_woods"].scene-moving .drift-near { animation-duration: 42s; }
+
+@keyframes drift-east {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(4deg) scaleX(.85); }
+    13% { opacity: .59; }
+    40% { transform: translate3d(87px, 153px, 0) rotate(71deg) scaleX(.62); }
+    79% { opacity: .48; transform: translate3d(133px, 312px, 0) rotate(133deg) scaleX(.89); }
+    100% { opacity: 0; transform: translate3d(239px, 488px, 0) rotate(208deg) scaleX(.76); }
+}
+
+@keyframes drift-west {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-30deg); }
+    14% { opacity: .52; }
+    44% { transform: translate3d(-76px, 171px, 0) rotate(-81deg) scaleX(.67); }
+    78% { opacity: .44; transform: translate3d(-122px, 342px, 0) rotate(-155deg) scaleX(.89); }
+    100% { opacity: 0; transform: translate3d(-204px, 538px, 0) rotate(-236deg) scaleX(.72); }
+}
+
+@keyframes drift-accent {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(12deg); }
+    8% { opacity: .44; }
+    19% { opacity: .37; transform: translate3d(46px, 94px, 0) rotate(58deg) scaleX(.64); }
+    32%, 100% { opacity: 0; transform: translate3d(-25px, 200px, 0) rotate(137deg); }
+}
+
+.portrait-eye, .portrait-shift, .portrait-lids { background-repeat: no-repeat; }
+
+.portrait-shift, .portrait-lids {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.portrait-shift { transition: transform 300ms cubic-bezier(.29, .19, .29, 1); }
+.cinematic-idle .portrait-shift { transition-duration: 720ms; }
+.still-portrait .portrait-shift { transition: none; }
+.still-portrait #portrait-eyes { visibility: hidden; }
+.still-portrait[data-theme="classic"] #portrait-eyes { visibility: visible; }
+
+#scene-curtain {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    opacity: 0;
+    background: #0c0c13;
+    transition: opacity 420ms ease-out;
+    pointer-events: none;
+}
+
+.scene-curtained #scene-curtain {
+    opacity: .84;
+    transition-duration: 220ms;
+}
+
+.reduced #scene-curtain { transition: none; }
+
+#home-readout {
+    position: absolute;
+    z-index: 1;
+    top: 163px;
+    left: 112px;
+    line-height: 1;
+    pointer-events: none;
+    text-shadow: 0 2px 8px #090a0d;
+}
+
+.cinematic-idle #home-readout { opacity: .8; }
+
+#clock-value { font: 44px/1.08 Arial, sans-serif; letter-spacing: .045em; }
+#clock-period { margin-left: 4px; font: 19px/1 Arial, sans-serif; letter-spacing: .12em; }
+
+.scene-home.quote-enabled #idle-quote {
+    transition: opacity 760ms ease-out;
+}
+
+.caption-out.scene-home.quote-enabled #idle-quote {
+    opacity: 0;
+    transition-duration: 600ms;
+}
+
+.scene-curtained.scene-home.quote-enabled #idle-quote {
+    opacity: 0;
+    transition-duration: 160ms;
+}
+
+/* Allow a short opacity transition under the global reduced-motion rule. */
+#stage.caption-simple.scene-home.quote-enabled #idle-quote {
+    transition: opacity 240ms ease-out !important;
+}
+
+.caption-reveal, .caption-stagger {
+    display: block;
+    animation: caption-rise 950ms cubic-bezier(.2, .65, .3, 1) backwards;
+}
+
+.caption-stagger .caption-tail {
+    animation: caption-tail-in 750ms ease-out 400ms backwards;
+}
+
+@keyframes caption-rise {
+    from { opacity: .2; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes caption-tail-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+#dusk-rain { display: none; pointer-events: none; }
+.scene-rain #dusk-rain { display: block; }
+
+#dusk-rain i {
+    width: 2px;
+    height: 37px;
+    background: linear-gradient(0deg, transparent, rgba(255, 212, 163, .74) 16%, rgba(255, 200, 151, .15) 73%, transparent);
+    animation: dusk-rain 1.72s linear infinite;
+}
+
+#dusk-rain i:nth-child(1) { left: 862px; top: 89px; animation-delay: -.23s; }
+#dusk-rain i:nth-child(2) { left: 1018px; top: 139px; height: 28px; animation: dusk-rain 2.15s -1.38s linear infinite; }
+#dusk-rain i:nth-child(3) { left: 1177px; top: 72px; width: 1px; animation-delay: -.91s; }
+#dusk-rain i:nth-child(4) { left: 933px; top: 305px; height: 30px; animation: dusk-rain 2.43s -1.19s linear infinite; }
+#dusk-rain i:nth-child(5) { left: 1123px; top: 363px; animation-delay: -1.56s; }
+#dusk-rain i:nth-child(6) { left: 1224px; top: 311px; height: 24px; animation: dusk-rain 1.9s -.77s linear infinite; }
+#dusk-rain i:nth-child(7) { left: 1170px; top: 524px; height: 46px; animation: dusk-rain 1.38s -.95s linear infinite; }
+#dusk-rain i:nth-child(8) { left: 1854px; top: 81px; height: 34px; animation: dusk-rain 1.8s -1.6s linear infinite; }
+.scene-rain:not(.scene-full) #dusk-rain i:nth-child(n+6) { display: none; }
+
+@keyframes dusk-rain {
+    0%, 24% { opacity: 0; transform: translate3d(20px, -22px, 0) rotate(14deg); }
+    39% { opacity: .82; }
+    76% { opacity: .53; }
+    100% { opacity: 0; transform: translate3d(-15px, 117px, 0) rotate(14deg); }
+}
+
+#home-weather {
+    font: 23px/1.3 Arial, sans-serif;
+    letter-spacing: .025em;
+}
+
+#home-clock:not([hidden]) + #home-weather { margin-top: 8px; }
+
+#weather-symbol {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    margin-right: 9px;
+    vertical-align: -5px;
+    background: url("assets/weather-icons.png") no-repeat;
+    opacity: .88;
+}
+
+#weather-symbol.weather-cloud { background-position: -24px 0; }
+#weather-symbol.weather-fog { background-position: -48px 0; }
+#weather-symbol.weather-rain { background-position: -72px 0; }
+#weather-symbol.weather-snow { background-position: -96px 0; }
+#weather-symbol.weather-storm { background-position: -120px 0; }
+#weather-qualifier { margin-left: 5px; font-size: 19px; }
+
+.weather-credit {
+    margin-left: 8px;
+    color: inherit;
+    font-size: 16px;
+    text-decoration: none;
+    border-bottom: 1px solid;
+    pointer-events: auto;
+}

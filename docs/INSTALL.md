@@ -1,0 +1,90 @@
+# Install and verify locally
+
+Use a Linux host with Python 3.11 or newer (including venv and pip), Node.js 22 or newer with npm, and stable Rust 1.88 or newer for the tools you need. The shipped widget runs ES5 on the TV. Rust is optional for the Python widget build.
+
+## Offline desktop demo
+
+Install the pinned development dependencies in a venv. Use a Chromium-based
+desktop browser and stage the demo in a new directory outside the checkout.
+
+```sh
+demo_root="$(mktemp -d)"
+python -B tools/stage-desktop-demo.py "$demo_root/blue-hour"
+```
+
+Open the generated `index.html` and use arrows, Enter and Escape. The script
+copies the launcher into a desktop stage, generates one CC0 moonlit landscape
+and a thumbnail, and seeds in-memory preferences. The desktop stage has no
+Tizen manifest or network connections. It covers Home, Settings, the scene
+picker and Idle. The full catalog, native launches, HDMI and weather require
+the production setup.
+
+## Import local artwork
+
+The public source checkout omits unverified artwork and app icons. Use a
+private asset-bearing checkout matching this release or a verified snapshot
+of it. The importer accepts a directory, validates the inventory by path and
+SHA-256, and imports only the expected artwork. It leaves existing matching
+files in place. An unexpected digest, link or conflicting destination aborts
+the import. Keep the imported files out of Git and public widget packages.
+
+```sh
+python -B tools/import-local-art.py "$asset_checkout"
+```
+
+The inventory covers 579 exact v1.15.1 artwork files and derivatives, including the Smart Hub
+icon required for a compatible update. Owners with different art must review
+registration, rendering and rights before creating a separate build. The ES5
+and targeted publication checks can run before art is imported.
+
+## Host checks
+
+From the checkout root, use an isolated Python environment and the pinned host
+dependency versions. Choose a Python version for which all pinned packages have
+wheels for your platform. The npm lockfile controls desktop test dependencies.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+npm --prefix tests ci --ignore-scripts
+npm --prefix tests exec -- playwright install chromium
+npm --prefix tests run check:es5
+npm --prefix tests test
+python -B tools/build-eternal-assets.py --check
+python -B -m unittest tools.kagami.test_hardware tools.kagami.test_staging
+cargo fmt --manifest-path tools/kagami/Cargo.toml --check
+cargo clippy --locked --manifest-path tools/kagami/Cargo.toml --all-targets -- -D warnings
+cargo test --locked --manifest-path tools/kagami/Cargo.toml
+npm --prefix tests test -- --scene-layouts
+```
+
+For an existing Chrome or Chromium, export `CHROME` as its executable path.
+Playwright may need OS libraries on a new host. The asset check verifies
+the generated Eternal outputs from an asset-bearing checkout. The signed
+artifact verifier requires the maintainer’s ignored historical files.
+
+## Stage, sign and install
+
+Copy `.env.example` to ignored `.env`, fill in values privately, and load it
+from a trusted local shell. Configure the SDK root and a signing profile
+created for your own authorized Samsung TV. The repo-local SDK fallback is
+`.tools/tizen-studio`. Obtain the SDK and certificate components from Samsung
+or Tizen and install OpenSSL for signature checks.
+
+```sh
+. ./.env
+stage_root="$(mktemp -d)"
+python -B deploy.py --stage-only "$stage_root/app"
+python -B deploy.py --build-only
+```
+
+Staging uses the production allowlist and requires neither credentials nor a TV.
+The build-only command signs a new local widget. Stage and build commands finish
+on the host. Signatures and ZIP metadata can vary with SDK and signing profile,
+so compare the extracted application payload for reproducibility.
+
+For a separately authorized install, set `TSUKUYOMI_TV_TARGET` privately, verify the
+widget and preserve the previous signed copy. Run `python -B deploy.py --install-widget "$widget"`
+with the approved widget path. Use the [rollback procedure](TROUBLESHOOTING.md#signing-and-recovery)
+for the verified v1.15.0 or v1.14.0 package. Use a private terminal for direct SDK diagnostics.

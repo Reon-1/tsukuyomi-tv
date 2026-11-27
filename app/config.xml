@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://example.org/tv/remote-check"
+        version="1.15.1"
+        viewmodes="fullscreen">
+    <tizen:application id="h3R7p2N8vQ.RemoteCheck" package="h3R7p2N8vQ" required_version="3.0"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/devel.api.version" value="3.0"/>
+    <tizen:setting background-support="disable"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.info"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.window"/>
+    <access origin="https://api.open-meteo.com" subdomains="false"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <content src="index.html"/>
+    <icon src="tsukuyomi-icon-v131.png"/>
+    <name>TSUKUYOMI</name>
+</widget>

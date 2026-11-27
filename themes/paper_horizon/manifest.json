@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "id": "paper_horizon",
+  "name": "Paper Horizon",
+  "revision": 3,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1500,
+      340
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#EDF1FF",
+    "mutedText": "#CFD6F2",
+    "hintText": "#B0B9D7",
+    "valueAccent": "#F3F4FF",
+    "focusBorder": "#B6BEDF",
+    "focusFill": "#202438",
+    "selectionMarker": "#F3F4FF",
+    "cardFill": "#1A1D2E",
+    "cardBorder": "#4E577E",
+    "transitionTint": "#181B2A",
+    "captionText": "#F5F7FF",
+    "clockText": "#EDF1FF",
+    "weatherText": "#CFD6F2"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "cinematic fourth",
+      "clock": "tabular local Horizon face",
+      "caption": "quiet editorial"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.52,
+    "transition": {
+      "preset": "curtain",
+      "color": "#181B2A",
+      "peakOpacity": 0.8,
+      "fadeOutMs": 230,
+      "fadeInMs": 400
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 1,
+      "afternoon": 1,
+      "evening": 4,
+      "night": 5
+    }
+  },
+  "effects": [
+    {
+      "id": "paper_drift",
+      "preset": "particle-drift",
+      "texture": "effects/paper_piece.png",
+      "layer": "atmosphere",
+      "box": [
+        1180,
+        210,
+        70,
+        55
+      ],
+      "travel": [
+        160,
+        220
+      ],
+      "opacity": [
+        0.15,
+        0.74
+      ],
+      "scale": [
+        0.85,
+        1.05
+      ],
+      "durationMs": 19000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 2,
+        "full": 5
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "rain_haze",
+      "preset": "fog-drift",
+      "texture": "effects/rain_haze.png",
+      "layer": "atmosphere",
+      "box": [
+        710,
+        600,
+        520,
+        160
+      ],
+      "travel": [
+        110,
+        0
+      ],
+      "opacity": [
+        0.05,
+        0.18
+      ],
+      "scale": [
+        1.0,
+        1.05
+      ],
+      "durationMs": 30000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "paper_flash",
+      "preset": "trail-pass",
+      "texture": "effects/paper_flash.png",
+      "layer": "atmosphere",
+      "box": [
+        1025,
+        390,
+        250,
+        80
+      ],
+      "travel": [
+        90,
+        -15
+      ],
+      "opacity": [
+        0.04,
+        0.16
+      ],
+      "scale": [
+        1.0,
+        1.06
+      ],
+      "durationMs": 9000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "ambientEvent",
+        "waitMs": [
+          240000,
+          640000
+        ],
+        "minStableHomeMs": 12000
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

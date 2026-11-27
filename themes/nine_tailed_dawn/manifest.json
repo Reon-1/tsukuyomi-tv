@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "nine_tailed_dawn",
+  "name": "Nine-Tailed Dawn",
+  "revision": 1,
+  "stage": [
+    1920,
+    1080
+  ],
+  "art": {
+    "wallpaper": "wall/wallpaper.jpg",
+    "thumbnail": "wall/thumbnail.jpg",
+    "focalPoint": [
+      1500,
+      340
+    ],
+    "eyes": []
+  },
+  "captions": {
+    "defaultLocale": "en",
+    "files": {
+      "en": "captions.en.json"
+    }
+  },
+  "palette": {
+    "text": "#FFF5E6",
+    "mutedText": "#E7D1AE",
+    "hintText": "#D5B982",
+    "valueAccent": "#FFC86A",
+    "focusBorder": "#FFB347",
+    "focusFill": "#4A2D16",
+    "selectionMarker": "#FFD08C",
+    "cardFill": "#2A180E",
+    "cardBorder": "#7A4A1C",
+    "transitionTint": "#2C190C",
+    "captionText": "#FFF0D2",
+    "clockText": "#FFF6E8",
+    "weatherText": "#F3D9AC"
+  },
+  "typography": {
+    "display": "system",
+    "clock": "system",
+    "caption": "system",
+    "intent": {
+      "display": "warm modern sans",
+      "clock": "rounded sans",
+      "caption": "uplifting serif italic"
+    },
+    "faces": []
+  },
+  "presentation": {
+    "shadeOpacity": 1,
+    "idleShadeOpacity": 0.44,
+    "transition": {
+      "preset": "curtain",
+      "color": "#201307",
+      "peakOpacity": 0.82,
+      "fadeOutMs": 220,
+      "fadeInMs": 420
+    }
+  },
+  "schedule": {
+    "adaptiveWeights": {
+      "morning": 5,
+      "afternoon": 4,
+      "evening": 2,
+      "night": 1
+    }
+  },
+  "effects": [
+    {
+      "id": "halo",
+      "preset": "aura-breathe",
+      "texture": "effects/halo.png",
+      "layer": "atmosphere",
+      "box": [
+        1160,
+        160,
+        560,
+        560
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "ember",
+      "preset": "particle-drift",
+      "texture": "effects/ember.png",
+      "layer": "atmosphere",
+      "box": [
+        1220,
+        640,
+        120,
+        120
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 3,
+        "full": 5
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    },
+    {
+      "id": "trail",
+      "preset": "trail-pass",
+      "texture": "effects/trail.png",
+      "layer": "atmosphere",
+      "box": [
+        1040,
+        580,
+        720,
+        220
+      ],
+      "travel": [
+        0,
+        0
+      ],
+      "opacity": [
+        0.08,
+        0.32
+      ],
+      "scale": [
+        0.95,
+        1.08
+      ],
+      "durationMs": 16000,
+      "phaseMs": 0,
+      "instances": {
+        "light": 1,
+        "full": 1
+      },
+      "trigger": {
+        "kind": "continuous"
+      },
+      "static": "off",
+      "reducedMotion": "off"
+    }
+  ],
+  "documentation": {
+    "credits": "docs/credits.txt",
+    "artNotes": "docs/art-notes.md"
+  }
+}

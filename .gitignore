@@ -1,0 +1,80 @@
+# Local Tizen SDK, workspace, signed widgets, and backups
+/.tools/
+/workspace/
+/tizen-studio/
+/tizen-studio-data/
+bckup/
+/rollback-*/
+*.wgt
+
+# Local credentials and signing material
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+profiles.xml
+*.p12
+*.pfx
+*.key
+*.pem
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+
+# Local delivery archives and overview. Extracted packs are tracked under themes/.
+/zips/
+/README.txt
+
+# Local QA, dependencies, caches, and temporary files
+/qa/
+/qa-*/
+/screenshots/
+/screenshots-*/
+/test-results/
+/playwright-report/
+/tmp/
+/.tmp/
+node_modules/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+*.py[cod]
+*.tmp
+*.temp
+*.log
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Public distribution uses only this sanitized example. Keep developer inputs,
+# diagnostics and captures private.
+!/.env.example
+/.local/
+/.venv/
+**/.venv/
+**/.ssh/
+**/.gnupg/
+*.pcap
+*.pcapng
+*.har
+*.dmp
+*.trace
+*.heapprofile
+*.heapsnapshot
+sdb_dumps/
+
+# Artwork and supplied fan pack are local inputs to the public source checkout.
+/app/**/*.jpg
+/app/**/*.png
+/themes/**/*.jpg
+/themes/**/*.png
+/tools/sharingan.svg
+/tsukuyomi-shinobi-horizons-r01/
+
+/shinobi-r03-rest/
